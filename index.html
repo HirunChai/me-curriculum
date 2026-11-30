@@ -847,7 +847,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 30 พ.ย. 2569 (16:15)";
+const APP_VER="รุ่น 30 พ.ย. 2569 (16:30)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -1322,7 +1322,7 @@ async function saveFmtAll(f,label){const y=window.scrollY;await saveBookDoc("pro
 const bookPlan=()=>({...BOOK_PLAN0,...defd(state.bookPlan)});
 const TR_EN={ME:"Mechanical Engineering",EV:"New Energy Vehicle Engineering",CE:"Energy and Environmental Engineering"};
 const crTxt=c=>c.fl&&c.fl.nc?`${c.t} (${c.t}-${c.p}-${c.s})*`:`${c.cr} (${c.t}-${c.p}-${c.s})`;
-const bkT=(rows,head,opt={})=>`<table class="bk-t"${opt.auto?` data-auto="${opt.auto}"`:""}${opt.w?` style="width:${opt.w}"`:""}>${head?`<thead><tr>${head.map((h,i)=>`<th${opt.cw?` style="width:${opt.cw[i]}"`:""}>${h}</th>`).join("")}</tr></thead>`:""}<tbody>${rows.map(r=>`<tr>${r.map(c=>typeof c==="object"&&c?`<td colspan="${c.span||1}" class="${c.cls||""}">${c.h??esc(c.t)}</td>`:`<td>${esc(c??"")}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+const bkT=(rows,head,opt={})=>`<table class="bk-t"${opt.auto?` data-auto="${opt.auto}"`:""}${opt.lv?` data-lv="${opt.lv}"`:""}${opt.w?` style="width:${opt.w}"`:""}>${head?`<thead><tr>${head.map((h,i)=>`<th${opt.cw?` style="width:${opt.cw[i]}"`:""}>${h}</th>`).join("")}</tr></thead>`:""}<tbody>${rows.map(r=>`<tr>${r.map(c=>typeof c==="object"&&c?`<td colspan="${c.span||1}" class="${c.cls||""}">${c.h??esc(c.t)}</td>`:`<td>${esc(c??"")}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 const bkTodo=t=>`<span class="bk-todo">${esc(t)}</span>`;
 const bkP=(t,cls="")=>`<p class="${cls}">${t}</p>`;
 
@@ -1700,7 +1700,7 @@ function bookSecHtml(id){
     ${h3("9. สถานภาพของหลักสูตรและการพิจารณาอนุมัติ/เห็นชอบหลักสูตร")}${ind(`หลักสูตรปรับปรุง พ.ศ. ${YEAR} ปรับปรุงมาจากหลักสูตรวิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมเครื่องกล หลักสูตรปรับปรุง พ.ศ. 2566`)}${li("คณะกรรมการวิพากษ์หลักสูตร ครั้งที่ "+(BF("rvno")?BFh("rvno"):bkTodo("…"))+" วันที่ "+bkTodo(new Date(bookPlan().review).toLocaleDateString("th-TH",{day:"numeric",month:"long",year:"numeric"})))}${li("สภาวิชาการ "+(BF("acad")?BFh("acad"):bkTodo("ครั้งที่ … วันที่ …")))}${li("สภามหาวิทยาลัย "+(BF("council")?BFh("council"):bkTodo("ครั้งที่ … วันที่ …")))}${li(`เปิดสอน ภาคการศึกษาที่ 1 ปีการศึกษา ${YEAR}`)}
     ${h3("10. ความพร้อมในการเผยแพร่หลักสูตรที่มีคุณภาพและมาตรฐาน")}${ind(`หลักสูตรจะได้รับการเผยแพร่ว่าเป็นหลักสูตรที่มีคุณภาพและเป็นไปตามมาตรฐานคุณวุฒิระดับอุดมศึกษา พ.ศ. 2565 และเกณฑ์มาตรฐานหลักสูตรระดับปริญญาตรี พ.ศ. 2565 ในปีการศึกษา ${YEAR+2}`)}${BF("pubReady")?ind(BFh("pubReady")):""}
     ${h3("11. อาชีพที่สามารถประกอบได้หลังสำเร็จการศึกษา")}${BFlines("careers").map((x,i)=>li(`${i+1}) ${esc(x)}`)).join("")}
-    ${h3("12. ชื่อ-นามสกุล ตำแหน่ง และคุณวุฒิการศึกษาของอาจารย์ผู้รับผิดชอบหลักสูตร")}${bkT(rt,["ชื่อ-นามสกุล","ตำแหน่งทางวิชาการ","คุณวุฒิการศึกษา"],{auto:"resp"})}
+    ${h3("12. ชื่อ-นามสกุล ตำแหน่ง และคุณวุฒิการศึกษาของอาจารย์ผู้รับผิดชอบหลักสูตร")}${bkT(rt,["ชื่อ-นามสกุล","ตำแหน่งทางวิชาการ","คุณวุฒิการศึกษา"],{auto:"resp",lv:"2"})}
     ${h3("13. สถานที่จัดการเรียนการสอน")}${ind(BFh("place"))}
     ${h3("14. แนวคิดการออกแบบหลักสูตร")}${li("<b>14.1 สถานการณ์ภายนอกหรือการพัฒนาที่จำเป็นของประเทศ</b>")}${grpNeeds("NAT").map(n=>ind(esc(n.src+": "+n.t))).join("")}${li("<b>14.2 วิสัยทัศน์ พันธกิจ และอัตลักษณ์ของมหาวิทยาลัย</b>")}${grpNeeds("POL").map(n=>ind(esc(n.src+": "+String(n.t||"").replace(/\s*\([A-Z][^()]*\)\s*$/,"")))).join("")}${li("<b>14.3 การวิเคราะห์ความเสี่ยง</b>")}${BF("swot")?BFlines("swot").map(x=>ind(esc(x))).join(""):swotHtml()}${li("<b>14.4 การกำหนดผู้มีส่วนได้ส่วนเสีย</b>")}${na.filter(n=>n.g==="SUR").map((n,i)=>li(`${i+1}) ${esc(n.src)} — ${esc(n.how||"")}`)).join("")}<p class="li" data-k="h145"><b>14.5 ความต้องการของผู้มีส่วนได้ส่วนเสีย</b></p>${BFlines("need145").map(s=>n145(esc(s).replace(/^(ด้าน[^ ]+(?: [^ ]+){0,6}?(?:ในการทำงาน|และความสามารถ|ที่พึงประสงค์))/,"<b>$1</b>").replace(/\[([^\]]*)\]/g,(m,x)=>bkTodo("["+x+"]")))).join("")}`;
   }
@@ -3161,6 +3161,7 @@ document.addEventListener("keydown",e=>{if(e.target.id!=="cloQ"||e.key!=="Enter"
 
 // ---- แถบสถานะมุมขวาบน: ฉบับของหลักสูตร + การอัปเดตล่าสุด ----
 const CHANGELOG=[
+ ["30 พ.ย. 2569 (16:30)","ข้อ 12 หมวด 1: ตารางชื่อ/นามสกุลแบบใหม่แทนตารางในฉบับแก้มือให้อัตโนมัติ"],
  ["30 พ.ย. 2569 (16:15)","เล่มหลักสูตร หมวด 1 ข้อ 12: ชื่ออาจารย์ผู้รับผิดชอบหลักสูตรอยู่บรรทัดแรก นามสกุลขึ้นบรรทัดใหม่"],
  ["30 พ.ย. 2569 (16:00)","เล่มหลักสูตร: ตารางที่ถูกตัดข้ามหน้า (เช่น ตาราง SWOT หมวด 1) มีเส้นปิดท้ายตารางที่ท้ายหน้าเสมอ"],
  ["30 พ.ย. 2569 (15:45)","คณะกรรมการวิพากษ์หลักสูตรกรอกเฉพาะอีเมล (ไม่ต้องมีรหัสผ่าน) ใช้การเข้าระบบแบบไม่ระบุตัวตนของ Supabase สิทธิ์ดูอย่างเดียว ไม่เห็นแถบผู้ดูแลระบบและประวัติอาจารย์"],
