@@ -847,7 +847,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 30 พ.ย. 2569 (16:30)";
+const APP_VER="รุ่น 30 พ.ย. 2569 (16:45)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -1941,7 +1941,9 @@ async function paginateHtml(html,fmt,trace,land){
       pg.appendChild(c);if(fits())continue;pg.removeChild(c)}
     if(n.nodeType===1&&n.tagName==="TABLE"&&n.tBodies[0]&&n.tBodies[0].rows.length>1){
       const head=n.tHead?n.tHead.cloneNode(true):null;const rows=[...n.tBodies[0].rows];
-      const mk=(cont,split)=>{if(cont&&lastH3&&!(n.dataset&&n.dataset.nocont==="2"))contHd();const t=n.cloneNode(false);if(head){const hc=head.cloneNode(true);if(cont&&split&&n.dataset&&n.dataset.thcont){const th=hc.rows[0]&&hc.rows[0].cells[0];if(th)th.textContent=th.textContent.replace(/\s*\(ต่อ\)$/,"")+" (ต่อ)"}t.appendChild(hc)}const tb=document.createElement("tbody");t.appendChild(tb);pg.appendChild(t);
+      // ความกว้างคอลัมน์: ตารางที่ตัดข้ามหน้าคงความกว้างเดิม (เช่น คำอธิบายรายวิชา ข้อความในหน้าถัดไปยังเยื้องตรงแนวเดิม)
+      const cg0=n.querySelector(":scope>colgroup")||(()=>{const r=rows[0];if(!r||[...r.cells].some(x=>x.colSpan>1)||![...r.cells].some(x=>x.style.width))return null;const g=document.createElement("colgroup");[...r.cells].forEach(x=>{const col=document.createElement("col");if(x.style.width)col.style.width=x.style.width;g.appendChild(col)});return g})();
+      const mk=(cont,split)=>{if(cont&&lastH3&&!(n.dataset&&n.dataset.nocont==="2"))contHd();const t=n.cloneNode(false);if(cg0)t.appendChild(cg0.cloneNode(true));if(head){const hc=head.cloneNode(true);if(cont&&split&&n.dataset&&n.dataset.thcont){const th=hc.rows[0]&&hc.rows[0].cells[0];if(th)th.textContent=th.textContent.replace(/\s*\(ต่อ\)$/,"")+" (ต่อ)"}t.appendChild(hc)}const tb=document.createElement("tbody");t.appendChild(tb);pg.appendChild(t);
         if(split&&n.dataset&&n.dataset.ctitle){const tr=document.createElement("tr");tr.innerHTML='<td></td><td colspan="2" class="b"></td>';tr.cells[1].textContent=n.dataset.ctitle+" (ต่อ)";tb.appendChild(tr)}return tb};
       let tb=mk();
       for(const [ri,r] of rows.entries()){tb.appendChild(r.cloneNode(true));if(!fits()){tb.removeChild(tb.lastChild);if(!tb.rows.length){pg.removeChild(tb.parentNode);const hs=bkTakeHeads(pg).filter(x=>!x.classList.contains("bk-cont"));const keepH=hs.length>0;flush();rec(ni,ri);hs.forEach(x=>pg.appendChild(x));const pv=nodes.slice(0,ni).reverse().find(x=>x.nodeType===1&&!/^(DIV)$/.test(x.tagName));tb=mk(!keepH&&(ri>0||!!(pv&&pv.tagName==="TABLE")),ri>0);tb.appendChild(r.cloneNode(true))}else{const isG=x=>x&&x.cells&&x.cells.length===1&&x.cells[0].classList.contains("grp");let carryG=null;if(isG(tb.lastElementChild)){carryG=tb.lastElementChild;tb.removeChild(carryG)}
@@ -3161,6 +3163,7 @@ document.addEventListener("keydown",e=>{if(e.target.id!=="cloQ"||e.key!=="Enter"
 
 // ---- แถบสถานะมุมขวาบน: ฉบับของหลักสูตร + การอัปเดตล่าสุด ----
 const CHANGELOG=[
+ ["30 พ.ย. 2569 (16:45)","เล่มหลักสูตร: คำอธิบายรายวิชาที่ต่อข้ามหน้าคงแนวเยื้องเดิม (ผลลัพธ์การเรียนรู้ข้อ 2, 3, … ตรงแนวข้อ 1)"],
  ["30 พ.ย. 2569 (16:30)","ข้อ 12 หมวด 1: ตารางชื่อ/นามสกุลแบบใหม่แทนตารางในฉบับแก้มือให้อัตโนมัติ"],
  ["30 พ.ย. 2569 (16:15)","เล่มหลักสูตร หมวด 1 ข้อ 12: ชื่ออาจารย์ผู้รับผิดชอบหลักสูตรอยู่บรรทัดแรก นามสกุลขึ้นบรรทัดใหม่"],
  ["30 พ.ย. 2569 (16:00)","เล่มหลักสูตร: ตารางที่ถูกตัดข้ามหน้า (เช่น ตาราง SWOT หมวด 1) มีเส้นปิดท้ายตารางที่ท้ายหน้าเสมอ"],
