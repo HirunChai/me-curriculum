@@ -843,7 +843,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 30 พ.ย. 2569 (11:00)";
+const APP_VER="รุ่น 30 พ.ย. 2569 (11:10)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -1600,7 +1600,7 @@ function h3Html(X){const {core,ME,cr,SPEC,trs,YEAR,H,h3,ind,li}=X;const li2=t=>`
   const byT={};trs.forEach(t=>{const L=trackCourses(t).filter(c=>!(c.fl&&c.fl.pool));byT[t]=TERMS.map(tm=>({name:termHead(tm),cs:L.filter(c=>c.term===tm)})).filter(x=>x.cs.length)});
   const ttlA=(sub,c)=>`<p style="text-align:center" data-hd="1"><b>${PA}</b><br><b>${sub}${c?" (ต่อ)":""}</b></p>`;
   const plans=ttlA("ชั้นปีที่ 1–2 (ทุกแขนงวิชาเรียนร่วมกัน)",0)+bkPlanYears(byT,n=>planYr(n)<=2,null,c=>ttlA("ชั้นปีที่ 1–2 (ทุกแขนงวิชาเรียนร่วมกัน)",c))
-    +trs.map(t=>'<div class="bk-break"></div>'+ttlA(`แขนงวิชา${esc(TRACKS[t])} ชั้นปีที่ 3–4`,0)+bkPlanYears({[t]:byT[t]},n=>planYr(n)>=3,null,c=>ttlA(`แขนงวิชา${esc(TRACKS[t])} ชั้นปีที่ 3–4`,c),true)).join("");
+    +trs.map(t=>'<div class="bk-break"></div>'+ttlA(`แขนงวิชา${esc(TRACKS[t])} ชั้นปีที่ 3–4`,0)+bkPlanYears({[t]:byT[t]},n=>planYr(n)>=3,null,c=>ttlA(`แขนงวิชา${esc(TRACKS[t])} ชั้นปีที่ 3–4`,c))).join("");
   // ภาคปกติ/ภาคสมทบ: หน่วยกิตเฉลี่ยต่อภาคการศึกษาปกติ
   const nReg=sumCr(ME)/8;let nSec=null;try{const S=altSchedule("sec",trs[0]);const cs=S.slots.flatMap(s=>s.cs),reg=S.slots.filter(s=>!/ฤดูร้อน/.test(s.name)).length;nSec=reg?sumCr(cs)/reg:null}catch(e){}
   const ft=v=>v!=null&&v>=9?"แบบเต็มเวลา":"แบบไม่เต็มเวลา";
@@ -3144,6 +3144,7 @@ document.addEventListener("keydown",e=>{if(e.target.id!=="cloQ"||e.key!=="Enter"
 
 // ---- แถบสถานะมุมขวาบน: ฉบับของหลักสูตร + การอัปเดตล่าสุด ----
 const CHANGELOG=[
+ ["30 พ.ย. 2569 (11:10)","เล่ม หมวด 3 แผนการศึกษาแขนง: ชั้นปีที่ 4 (ภาค 1 และ 2) ขึ้นหน้าใหม่ต่อจากชั้นปีที่ 3 เหมือนเดิม และตารางแต่ละภาคไม่ถูกตัดแบ่งข้ามหน้า"],
  ["30 พ.ย. 2569 (11:00)","เล่ม หมวด 3 แผนการศึกษาแขนงชั้นปีที่ 3–4: ไม่บังคับขึ้นหน้าใหม่ก่อนชั้นปีที่ 4 ตารางปี 4 ภาค 1 จึงอยู่หน้าเดียวกับชั้นปีที่ 3 ได้ · ตารางแผนการศึกษาแต่ละภาคไม่ถูกตัดแบ่งข้ามหน้า"],
  ["30 พ.ย. 2569 (09:30)","เล่ม มคอ.2: เพิ่มกระบวนการเลือกวิชาเลือกแขนง (หมวด 3 ข้อ 2) · ภาคฤดูร้อนเปิดเฉพาะวิชาเลือก (ข้อ 1.2) · วิชาที่สาขาเปิดอยู่ภาคเดียวกันทุกแผน (ข้อ 3.3) · ช่องวิชาเลือกในแผนการศึกษาเป็น วิชาเลือกแขนง · หน่วยกิตที่ต้องเรียนในแผนเทียบโอนคำนวณจากโครงสร้างจริง · กฎแก้ข้อความ 12 ข้อ (ค4) สำหรับข้อความที่บันทึกหรือแก้มือไว้ก่อนการปรับ 26 พ.ย. 2569"],
  ["26 พ.ย. 2569 (19:00)","รายวิชาพื้นฐานทางวิศวกรรมที่สภาวิศวกรใช้สอบ (4-000-103 โปรแกรมคอมพิวเตอร์ · 4-111-102 สถิตยศาสตร์ · 4-111-203 พลศาสตร์ · 4-000-102 เขียนแบบ · 4-111-205 วัสดุวิศวกรรม): ปวส. เทียบโอนไม่ได้ · ปริญญาตรีใบที่ 2 เทียบโอนได้เฉพาะผู้จบหลักสูตรที่สภาวิศวกรรับรอง (***) · 4-110-101 และ 4-122-201 ปวส. เทียบโอนได้"],
