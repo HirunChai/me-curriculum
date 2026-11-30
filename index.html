@@ -847,7 +847,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 30 พ.ย. 2569 (15:45)";
+const APP_VER="รุ่น 30 พ.ย. 2569 (16:00)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -1945,7 +1945,7 @@ async function paginateHtml(html,fmt,trace,land){
         if(split&&n.dataset&&n.dataset.ctitle){const tr=document.createElement("tr");tr.innerHTML='<td></td><td colspan="2" class="b"></td>';tr.cells[1].textContent=n.dataset.ctitle+" (ต่อ)";tb.appendChild(tr)}return tb};
       let tb=mk();
       for(const [ri,r] of rows.entries()){tb.appendChild(r.cloneNode(true));if(!fits()){tb.removeChild(tb.lastChild);if(!tb.rows.length){pg.removeChild(tb.parentNode);const hs=bkTakeHeads(pg).filter(x=>!x.classList.contains("bk-cont"));const keepH=hs.length>0;flush();rec(ni,ri);hs.forEach(x=>pg.appendChild(x));const pv=nodes.slice(0,ni).reverse().find(x=>x.nodeType===1&&!/^(DIV)$/.test(x.tagName));tb=mk(!keepH&&(ri>0||!!(pv&&pv.tagName==="TABLE")),ri>0);tb.appendChild(r.cloneNode(true))}else{const isG=x=>x&&x.cells&&x.cells.length===1&&x.cells[0].classList.contains("grp");let carryG=null;if(isG(tb.lastElementChild)){carryG=tb.lastElementChild;tb.removeChild(carryG)}
-        if(!tb.rows.length){pg.removeChild(tb.parentNode);const hs=bkTakeHeads(pg).filter(x=>!x.classList.contains("bk-cont"));flush();rec(ni,ri);hs.forEach(x=>pg.appendChild(x));const split=ri>1;tb=mk(!hs.length&&split,split)}else{flush();rec(ni,ri);tb=mk(true,true)}
+        if(!tb.rows.length){pg.removeChild(tb.parentNode);const hs=bkTakeHeads(pg).filter(x=>!x.classList.contains("bk-cont"));flush();rec(ni,ri);hs.forEach(x=>pg.appendChild(x));const split=ri>1;tb=mk(!hs.length&&split,split)}else{const lr=tb.rows[tb.rows.length-1];if(lr)[...lr.cells].forEach(td=>{td.style.borderBottom="1px solid #000"});flush();rec(ni,ri);tb=mk(true,true)}
         if(carryG)tb.appendChild(carryG);tb.appendChild(r.cloneNode(true))}}}
       continue;
     }
@@ -3159,6 +3159,7 @@ document.addEventListener("keydown",e=>{if(e.target.id!=="cloQ"||e.key!=="Enter"
 
 // ---- แถบสถานะมุมขวาบน: ฉบับของหลักสูตร + การอัปเดตล่าสุด ----
 const CHANGELOG=[
+ ["30 พ.ย. 2569 (16:00)","เล่มหลักสูตร: ตารางที่ถูกตัดข้ามหน้า (เช่น ตาราง SWOT หมวด 1) มีเส้นปิดท้ายตารางที่ท้ายหน้าเสมอ"],
  ["30 พ.ย. 2569 (15:45)","คณะกรรมการวิพากษ์หลักสูตรกรอกเฉพาะอีเมล (ไม่ต้องมีรหัสผ่าน) ใช้การเข้าระบบแบบไม่ระบุตัวตนของ Supabase สิทธิ์ดูอย่างเดียว ไม่เห็นแถบผู้ดูแลระบบและประวัติอาจารย์"],
  ["30 พ.ย. 2569 (15:30)","คณะกรรมการวิพากษ์หลักสูตรเข้าระบบด้วยอีเมลและรหัสผ่านได้โดยตรงในหน้าเข้าสู่ระบบ ไม่ต้องมีบัญชี Google (กรรมการหลักสูตรสร้างบัญชีให้ใน Supabase)"],
  ["30 พ.ย. 2569 (15:15)","คณะกรรมการวิพากษ์หลักสูตร 3 ท่าน เข้าดูแพลตฟอร์มด้วยบัญชี Google ของอีเมลที่กำหนด (ไม่สนตัวพิมพ์ใหญ่-เล็ก) เห็นทุกส่วนยกเว้นแถบผู้ดูแลระบบและประวัติอาจารย์ (รวมภาคผนวก ค1 ในเล่ม) แสดงสถานะ กรรมการวิพากษ์หลักสูตร"],
