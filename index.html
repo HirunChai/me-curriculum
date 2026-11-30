@@ -847,7 +847,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 30 พ.ย. 2569 (15:00)";
+const APP_VER="รุ่น 30 พ.ย. 2569 (15:45)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -3159,6 +3159,9 @@ document.addEventListener("keydown",e=>{if(e.target.id!=="cloQ"||e.key!=="Enter"
 
 // ---- แถบสถานะมุมขวาบน: ฉบับของหลักสูตร + การอัปเดตล่าสุด ----
 const CHANGELOG=[
+ ["30 พ.ย. 2569 (15:45)","คณะกรรมการวิพากษ์หลักสูตรกรอกเฉพาะอีเมล (ไม่ต้องมีรหัสผ่าน) ใช้การเข้าระบบแบบไม่ระบุตัวตนของ Supabase สิทธิ์ดูอย่างเดียว ไม่เห็นแถบผู้ดูแลระบบและประวัติอาจารย์"],
+ ["30 พ.ย. 2569 (15:30)","คณะกรรมการวิพากษ์หลักสูตรเข้าระบบด้วยอีเมลและรหัสผ่านได้โดยตรงในหน้าเข้าสู่ระบบ ไม่ต้องมีบัญชี Google (กรรมการหลักสูตรสร้างบัญชีให้ใน Supabase)"],
+ ["30 พ.ย. 2569 (15:15)","คณะกรรมการวิพากษ์หลักสูตร 3 ท่าน เข้าดูแพลตฟอร์มด้วยบัญชี Google ของอีเมลที่กำหนด (ไม่สนตัวพิมพ์ใหญ่-เล็ก) เห็นทุกส่วนยกเว้นแถบผู้ดูแลระบบและประวัติอาจารย์ (รวมภาคผนวก ค1 ในเล่ม) แสดงสถานะ กรรมการวิพากษ์หลักสูตร"],
  ["30 พ.ย. 2569 (15:00)","เล่ม หมวด 3 แผนเทียบโอนและแผนปริญญาตรีใบที่ 2: ไม่บังคับขึ้นหน้าใหม่ระหว่างชั้นปี ตารางต่อเติมหน้าที่ว่าง (ภาคสมทบต่อเนื่องทั้งแผน) ตารางแต่ละภาคไม่ถูกตัด"],
  ["30 พ.ย. 2569 (14:45)","เล่ม หมวด 3 คำอธิบายรายวิชา: ถ้าหน้าเหลือที่มากกว่า 35% ให้คำอธิบายรายวิชาถัดไปต่อในหน้านั้นและต่อข้ามหน้า (มีหัว รหัส ชื่อวิชา (ต่อ)) แทนการเว้นหน้าว่าง"],
  ["30 พ.ย. 2569 (14:30)","เล่ม หมวด 1 ตาราง SWOT · หมวด 2 ข้อ 3 ตารางรายละเอียดผลลัพธ์การเรียนรู้ และตารางกลยุทธ์การจัดการเรียนรู้/วิธีประเมิน: แยกรายการเป็นแถวย่อย ตัดขึ้นหน้าใหม่ได้ระหว่างรายการ ข้อความไม่ล้นทับท้ายกระดาษ"],
@@ -4023,6 +4026,9 @@ async function cvFetchRun(kind){
 function cvStartDraft(id){const c=cvOf(id);state.cvDraft={id,dirty:false,...JSON.parse(JSON.stringify(c))};delete state.cvDraft.at;delete state.cvDraft.by}
 function cvSetPath(obj,path,val){const k=path.split(".");let o=obj;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=val}
 
+// คณะกรรมการวิพากษ์หลักสูตร (ภายนอก): เข้าดูได้ทุกส่วน ยกเว้นแถบผู้ดูแลระบบและประวัติอาจารย์ · เทียบอีเมลแบบไม่สนตัวพิมพ์ใหญ่-เล็ก
+const REVIEWERS=["prakorb.c@rmutp.ac.th","tiabeuak@hotmail.com","phrinya.the@sammitr.com"];
+const isReviewerEmail=e=>REVIEWERS.includes(String(e||"").trim().toLowerCase());
 const cvMine=()=>{const em=canonEmail(state.user&&state.user.email);return em?state.faculty.find(f=>canonEmail(f.email)===em):null};
 function viewCv(){if(state.isGuest)return `<section class="panel"><h2>ประวัติอาจารย์</h2><p class="muted">ส่วนนี้แสดงเฉพาะอาจารย์และกรรมการหลักสูตร</p></section>`;
   if(!state.faculty.length)return `<section class="panel"><p class="muted">ยังไม่มีรายชื่ออาจารย์ เพิ่มได้ที่แถบ ข1</p></section>`;
@@ -4130,7 +4136,7 @@ function cvInput(e){
 }
 
 // --- เล่มหลักสูตร: ภาคผนวก ค ข้อ 1 ---
-function cvBookHtml(esc2){
+function cvBookHtml(esc2){if(state.isGuest)return `<p class="ind">${"(ประวัติอาจารย์ประจำหลักสูตรแสดงเฉพาะอาจารย์และกรรมการหลักสูตร)"}</p>`;
   const min=CV_YEAR_MIN();const F=state.faculty.slice().sort((a,b)=>(roleOf(a.id)?0:1)-(roleOf(b.id)?0:1));
   return F.map((f,n)=>{const c=cvOf(f.id),q=qualOf(f.id),role=roleOf(f.id);
     const degs=cvSortDeg(c.deg);const posTxt=(POS[q.pos]||"")+(c.posField&&q.pos&&q.pos!=="L"?` (${c.posField.replace(/^.*?ด้าน/,"ด้าน")})`:"");
@@ -4958,7 +4964,21 @@ function paintLogin(msg){
    <h2 style="margin:12px 0 4px;font-size:18px">เข้าสู่ระบบแพลตฟอร์มหลักสูตร</h2>
    <p class="muted small" style="margin:0 0 16px">อาจารย์และบุคลากรใช้บัญชี @mail.rmutk.ac.th หรือ @rmutk.ac.th<br>บัญชี Google อื่นเข้าดูได้แบบผู้เยี่ยมชม (ไม่แสดงประวัติอาจารย์)</p>
    ${msg?`<div class="note" style="color:var(--fail)">${esc(msg)}</div>`:""}
-   <button class="primary" id="googleLogin" style="padding:10px 18px">เข้าสู่ระบบด้วย Google</button><p class="small muted" style="margin:14px 0 0">${APP_VER}</p></section>`;
+   <button class="primary" id="googleLogin" style="padding:10px 18px">เข้าสู่ระบบด้วย Google</button>
+   <div style="margin:22px 0 0;padding-top:16px;border-top:1px solid var(--line,#ddd);text-align:left">
+    <p style="margin:0 0 8px;font-weight:600;text-align:center">คณะกรรมการวิพากษ์หลักสูตร</p>
+    <p class="small muted" style="margin:0 0 10px;text-align:center">กรอกอีเมลที่แจ้งสาขาวิชาไว้ แล้วกดเข้าสู่ระบบ ไม่ต้องใช้รหัสผ่านหรือบัญชี Google</p>
+    <label class="small" for="revEmail">อีเมล</label><input id="revEmail" type="email" autocomplete="email" style="width:100%;margin:2px 0 10px" placeholder="อีเมลที่แจ้งสาขาไว้">
+    <div id="revErr" class="small" style="color:var(--fail);min-height:1em;margin-bottom:6px" role="alert"></div>
+    <button id="revLogin" style="width:100%;padding:9px">เข้าสู่ระบบ</button></div>
+   <p class="small muted" style="margin:14px 0 0">${APP_VER}</p></section>`;
+  const revGo=async()=>{const em=String(document.getElementById("revEmail").value||"").trim().toLowerCase(),er=document.getElementById("revErr");
+    if(!em){er.textContent="กรอกอีเมล";return}
+    if(!isReviewerEmail(em)){er.textContent="อีเมลนี้ไม่อยู่ในรายชื่อคณะกรรมการวิพากษ์ อาจารย์และบุคลากรให้ใช้ปุ่มเข้าสู่ระบบด้วย Google";return}
+    er.textContent="กำลังเข้าสู่ระบบ…";const {error}=await sb.auth.signInAnonymously({options:{data:{reviewer_email:em}}});
+    if(error){er.textContent=/anonymous/i.test(error.message)?"ระบบยังไม่เปิดการเข้าด้วยอีเมล โปรดแจ้งสาขาวิชา":"เข้าสู่ระบบไม่สำเร็จ: "+error.message;return}
+    location.reload()};
+  document.getElementById("revLogin").onclick=revGo;document.getElementById("revEmail").onkeydown=e=>{if(e.key==="Enter")revGo()};
   document.getElementById("googleLogin").onclick=async()=>{
     const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:"select_account"}}});
     if(error)loginScreen(error.message);
@@ -4986,11 +5006,12 @@ const withTO=(p,ms,st)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(
   gateStage(stage="session");
   const {data:{session}}=await withTO(sb.auth.getSession(),20000,"session");
   if(!session){loginScreen();return}
-  const rawEmail=(session.user.email||"").toLowerCase();
+  // กรรมการวิพากษ์เข้าด้วยอีเมลอย่างเดียว (บัญชีไม่ระบุตัวตนของ Supabase เก็บอีเมลไว้ใน user_metadata)
+  const md=session.user.user_metadata||{};const rawEmail=(session.user.email||(session.user.is_anonymous&&isReviewerEmail(md.reviewer_email)?md.reviewer_email:"")||"").toLowerCase();
   // บัญชีนอกมหาวิทยาลัย (และ @rmutk.ac.th ที่ไม่อยู่ในรายชื่อ) เข้าดูได้แบบผู้เยี่ยมชม ยกเว้นประวัติอาจารย์
   let guest=!/@(mail\.)?rmutk\.ac\.th$/.test(rawEmail);
   if(!guest&&rawEmail!==canonEmail(rawEmail)){const {data:ok}=await sb.rpc("is_rmutk");if(!ok)guest=true}
-  const email=guest?rawEmail:canonEmail(rawEmail);state.isGuest=guest;
+  const email=guest?rawEmail:canonEmail(rawEmail);state.isGuest=guest;state.isReviewer=guest&&isReviewerEmail(rawEmail);
   gateStage(stage="perm");
   const {data:adm,error:eAdm}=await withTO(sb.rpc("is_admin"),20000,"perm");if(eAdm)throw new Error("is_admin: "+eAdm.message);
   state.user={email,raw:rawEmail};state.isAdmin=!!adm;state.canWrite=!!adm;
@@ -5046,10 +5067,10 @@ const withTO=(p,ms,st)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(
   const eRef=await withTO(db.refresh(),30000,"data");if(eRef)throw new Error("โหลดข้อมูล: "+eRef.message);
   state.gate=null;state.offlineWhy=null;
   const isFac=state.faculty.some(f=>canonEmail(f.email)===email);state.isFac=isFac;
-  if(state.isGuest)state.msg="ท่านเข้าดูในฐานะผู้เยี่ยมชมภายนอก เปิดดูได้อย่างเดียว ไม่แสดงประวัติอาจารย์";else if(!state.isAdmin&&!isFac)state.msg="ท่านเปิดดูได้อย่างเดียว ประวัติและรูปถ่ายอาจารย์แสดงเฉพาะกรรมการหลักสูตรและอาจารย์ในสาขา ถ้าเป็นผู้สอน ให้กรรมการหลักสูตรเพิ่มอีเมลของท่านในรายชื่ออาจารย์";
+  if(state.isReviewer)state.msg="ยินดีต้อนรับคณะกรรมการวิพากษ์หลักสูตร ท่านเปิดดูได้ทุกส่วนของการออกแบบหลักสูตรและเล่มหลักสูตร (ดูอย่างเดียว) ยกเว้นประวัติอาจารย์";else if(state.isGuest)state.msg="ท่านเข้าดูในฐานะผู้เยี่ยมชมภายนอก เปิดดูได้อย่างเดียว ไม่แสดงประวัติอาจารย์";else if(!state.isAdmin&&!isFac)state.msg="ท่านเปิดดูได้อย่างเดียว ประวัติและรูปถ่ายอาจารย์แสดงเฉพาะกรรมการหลักสูตรและอาจารย์ในสาขา ถ้าเป็นผู้สอน ให้กรรมการหลักสูตรเพิ่มอีเมลของท่านในรายชื่ออาจารย์";
   render();
   const bar=document.createElement("div");bar.className="row small muted userbar";bar.style.cssText="margin-left:auto;gap:8px;flex:none";
-  bar.innerHTML=`<span id="updbar" class="row" style="gap:8px"></span><span class="muted" title="รุ่นของไฟล์ index.html">${APP_VER}</span><span>${esc(rawEmail)} · ${state.isAdmin?"กรรมการหลักสูตร":isFac?"ผู้สอน":(state.labStaff||[]).map(canonEmail).includes(email)?"เจ้าหน้าที่ห้องปฏิบัติการ":state.isGuest?"ผู้เยี่ยมชมภายนอก":"ผู้เยี่ยมชม"}</span><button class="sm" id="logout">ออกจากระบบ</button>`;
+  bar.innerHTML=`<span id="updbar" class="row" style="gap:8px"></span><span class="muted" title="รุ่นของไฟล์ index.html">${APP_VER}</span><span>${esc(rawEmail)} · ${state.isAdmin?"กรรมการหลักสูตร":isFac?"ผู้สอน":(state.labStaff||[]).map(canonEmail).includes(email)?"เจ้าหน้าที่ห้องปฏิบัติการ":state.isReviewer?"กรรมการวิพากษ์หลักสูตร":state.isGuest?"ผู้เยี่ยมชมภายนอก":"ผู้เยี่ยมชม"}</span><button class="sm" id="logout">ออกจากระบบ</button>`;
   document.querySelector("header.top").appendChild(bar);
   bar.style.flexWrap="wrap";updBarPaint();
   document.getElementById("logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
