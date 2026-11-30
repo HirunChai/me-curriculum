@@ -847,7 +847,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 30 พ.ย. 2569 (14:30)";
+const APP_VER="รุ่น 30 พ.ย. 2569 (15:00)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -1538,7 +1538,7 @@ function bkCourseList(L){return `<table class="bk-t bk-nb" style="width:94%"><tb
 // คำอธิบายรายวิชา 1 วิชา
 function bkDescBlock(c){const svc=c.g==="SVC",d=svc?{th:c.dth,en:c.den}:descSaved(c.code),cl=svc?(c.clos||[]).map(x=>({t:x[0]})):clos(c.code),en=enName(c),nc=c.fl&&c.fl.nc?"*":"",pre=svc?null:PREREQ[c.code];
   const R=(h,cls="")=>`<tr><td></td><td colspan="2" class="${cls}">${h}</td></tr>`;
-  return `<table class="bk-t bk-nb bk-desc" style="width:100%"><tbody><tr><td class="b" style="width:1.05in">${esc(c.code)}</td><td class="b">${esc(c.th)}${nc}</td><td class="b r" style="width:.95in;white-space:nowrap">${crTxt2(c)}</td></tr>`
+  return `<table class="bk-t bk-nb bk-desc" style="width:100%" data-ctitle="${esc(c.code+" "+c.th)}"><tbody><tr><td class="b" style="width:1.05in">${esc(c.code)}</td><td class="b">${esc(c.th)}${nc}</td><td class="b r" style="width:.95in;white-space:nowrap">${crTxt2(c)}</td></tr>`
    +R(en?esc(en)+nc:bkTodo("(ชื่อวิชาภาษาอังกฤษ)"),"b")
    +(svc&&c.pre?R(`วิชาบังคับก่อน : ${esc(c.pre)}`)+(c.preEn?R(`Pre-requisite : ${esc(c.preEn)}`):""):"")
    +(pre?R(`วิชาบังคับก่อน : ${pre.p.map(p=>{const x=COURSES.find(y=>y.code===p);return esc(p+(x?" "+x.th:""))}).join(" และ ")}${pre.co?" หรือเรียนควบคู่กัน":""}`)+R(`Pre-requisite : ${pre.p.map(p=>{const x=COURSES.find(y=>y.code===p);return esc(p+(x?" "+enName(x):""))}).join(" and ")}${pre.co?" or Corequisite":""}`):"")
@@ -1924,22 +1924,25 @@ async function paginateHtml(html,fmt,trace,land){
   const fits=()=>pg.scrollHeight<=maxH+1;
   let lastH3="",lastHd=null;const skip=new Set();
   // แผนเทียบโอน/ภาคสมทบ: ชั้นปีที่ 4 ต่อท้ายชั้นปีที่ 3 ในหน้าเดียวกัน (ใช้ได้กับฉบับแก้มือที่ยังมีตัวแบ่งหน้าเดิม)
-  const ALT_CONT=/^\s*แผน(เทียบโอน|ปริญญาตรีใบที่ 2).*ชั้นปีที่ 3 เป็นต้นไป\s*\(ต่อ\)\s*$/;
+  // แผนเทียบโอน/ภาคสมทบ: ไม่บังคับขึ้นหน้าใหม่ระหว่างชั้นปี (หัว "(ต่อ)") · ภาคสมทบต่อเนื่องทั้งแผน · ตารางแต่ละภาคยังไม่ถูกตัด
+  const ALT_CONT=/^\s*แผน(เทียบโอน|ปริญญาตรีใบที่ 2).*\(ต่อ\)\s*$/,ALT_SEC=/^\s*แผนปริญญาตรีใบที่ 2/;
   for(const [ni,n] of nodes.entries()){
     if(skip.has(ni))continue;
     if(n.nodeType===1&&n.tagName!=="TABLE"&&!n.classList.contains("bk-cont")&&(n.tagName==="H3"||bkIsHead(n))){const bt=n.tagName==="H3"?"":[...n.querySelectorAll("b,strong")].map(b=>b.textContent).join(" ");lastH3=(bt||n.textContent).replace(/[\s\u00a0]+/g," ").trim().replace(/\s*\(ต่อ\)$/,"");lastHd=n}
-    if(n.nodeType===1&&n.classList.contains("bk-break")){const nx=nodes[ni+1];if(nx&&nx.nodeType===1&&ALT_CONT.test(nx.textContent.replace(/[\s\u00a0]+/g," "))){skip.add(ni+1);continue}flush();continue}
+    if(n.nodeType===1&&n.classList.contains("bk-break")){const nx=nodes[ni+1];const nt=nx&&nx.nodeType===1?nx.textContent.replace(/[\s\u00a0]+/g," "):"";if(ALT_CONT.test(nt)){skip.add(ni+1);continue}if(ALT_SEC.test(nt)&&pages.length&&bkHasContent(pg))continue;flush();continue}
     if(n.nodeType===1&&n.classList.contains("bk-land")&&!land){flush();rec(ni,-1);const sub=await paginateHtml(n.innerHTML,fmt,null,true);sub.forEach(p=>pages.push(LAND_MARK+p));want=true;continue}
-    const c=n.cloneNode(true);rec(ni,-1);pg.appendChild(c);if(fits())continue;
+    const room=maxH-pg.scrollHeight;const c=n.cloneNode(true);rec(ni,-1);pg.appendChild(c);if(fits())continue;
     pg.removeChild(c);
     const contHd=()=>{let h;if(lastHd&&lastHd.tagName!=="H3"&&lastHd.querySelector("b,strong")){h=lastHd.cloneNode(true);["data-cont","data-hd","data-k"].forEach(a=>h.removeAttribute(a));h.classList.add("bk-cont");const bs=[...h.querySelectorAll("b,strong")],lb=bs[bs.length-1];lb.textContent=lb.textContent.replace(/\s*\(ต่อ\)$/,"")+" (ต่อ)";[...h.childNodes].forEach(x=>{if(x.nodeType===3&&x.textContent.trim())x.remove()})}else if(lastHd&&lastHd.tagName!=="H3"){h=lastHd.cloneNode(false);h.removeAttribute("data-cont");h.classList.add("bk-cont");h.innerHTML="<b></b>";h.firstChild.textContent=lastH3+" (ต่อ)"}else{h=document.createElement("h3");h.className="bk-cont";h.textContent=lastH3+" (ต่อ)"}pg.appendChild(h)};
     // คำอธิบายรายวิชา 1 วิชาไม่แยกหน้า: ถ้าไม่พอในหน้านี้แต่พอในหน้าใหม่ ให้ขึ้นหน้าใหม่ทั้งวิชา
-    if(n.nodeType===1&&n.tagName==="TABLE"&&(n.classList.contains("bk-desc")||n.classList.contains("bk-keep")||/^\s*ปีที่\s*\d+\s*\/\s*ภาค/.test((n.querySelector("thead th")||{}).textContent||"")||/^\s*สรุปผลลัพธ์การเรียนรู้รายชั้นปี/.test((n.querySelector("td")||{}).textContent||""))&&pg.children.length){const pv=pg.lastElementChild;const carry=bkTakeHeads(pg);flush();rec(ni-carry.length,-1);
+    // คำอธิบายรายวิชา: ถ้าหน้านี้เหลือที่มาก (เกิน 35% ของหน้า) ให้ต่อข้ามหน้าแทนการเว้นว่าง
+    if(n.nodeType===1&&n.tagName==="TABLE"&&((n.classList.contains("bk-desc")&&room<maxH*0.35)||n.classList.contains("bk-keep")||/^\s*ปีที่\s*\d+\s*\/\s*ภาค/.test((n.querySelector("thead th")||{}).textContent||"")||/^\s*สรุปผลลัพธ์การเรียนรู้รายชั้นปี/.test((n.querySelector("td")||{}).textContent||""))&&pg.children.length){const pv=pg.lastElementChild;const carry=bkTakeHeads(pg);flush();rec(ni-carry.length,-1);
       if(carry.length)carry.forEach(x=>pg.appendChild(x));else if(lastH3&&pv&&pv.tagName==="TABLE")contHd();
       pg.appendChild(c);if(fits())continue;pg.removeChild(c)}
     if(n.nodeType===1&&n.tagName==="TABLE"&&n.tBodies[0]&&n.tBodies[0].rows.length>1){
       const head=n.tHead?n.tHead.cloneNode(true):null;const rows=[...n.tBodies[0].rows];
-      const mk=(cont,split)=>{if(cont&&lastH3&&!(n.dataset&&n.dataset.nocont==="2"))contHd();const t=n.cloneNode(false);if(head){const hc=head.cloneNode(true);if(cont&&split&&n.dataset&&n.dataset.thcont){const th=hc.rows[0]&&hc.rows[0].cells[0];if(th)th.textContent=th.textContent.replace(/\s*\(ต่อ\)$/,"")+" (ต่อ)"}t.appendChild(hc)}const tb=document.createElement("tbody");t.appendChild(tb);pg.appendChild(t);return tb};
+      const mk=(cont,split)=>{if(cont&&lastH3&&!(n.dataset&&n.dataset.nocont==="2"))contHd();const t=n.cloneNode(false);if(head){const hc=head.cloneNode(true);if(cont&&split&&n.dataset&&n.dataset.thcont){const th=hc.rows[0]&&hc.rows[0].cells[0];if(th)th.textContent=th.textContent.replace(/\s*\(ต่อ\)$/,"")+" (ต่อ)"}t.appendChild(hc)}const tb=document.createElement("tbody");t.appendChild(tb);pg.appendChild(t);
+        if(split&&n.dataset&&n.dataset.ctitle){const tr=document.createElement("tr");tr.innerHTML='<td></td><td colspan="2" class="b"></td>';tr.cells[1].textContent=n.dataset.ctitle+" (ต่อ)";tb.appendChild(tr)}return tb};
       let tb=mk();
       for(const [ri,r] of rows.entries()){tb.appendChild(r.cloneNode(true));if(!fits()){tb.removeChild(tb.lastChild);if(!tb.rows.length){pg.removeChild(tb.parentNode);const hs=bkTakeHeads(pg).filter(x=>!x.classList.contains("bk-cont"));const keepH=hs.length>0;flush();rec(ni,ri);hs.forEach(x=>pg.appendChild(x));const pv=nodes.slice(0,ni).reverse().find(x=>x.nodeType===1&&!/^(DIV)$/.test(x.tagName));tb=mk(!keepH&&(ri>0||!!(pv&&pv.tagName==="TABLE")),ri>0);tb.appendChild(r.cloneNode(true))}else{const isG=x=>x&&x.cells&&x.cells.length===1&&x.cells[0].classList.contains("grp");let carryG=null;if(isG(tb.lastElementChild)){carryG=tb.lastElementChild;tb.removeChild(carryG)}
         if(!tb.rows.length){pg.removeChild(tb.parentNode);const hs=bkTakeHeads(pg).filter(x=>!x.classList.contains("bk-cont"));flush();rec(ni,ri);hs.forEach(x=>pg.appendChild(x));const split=ri>1;tb=mk(!hs.length&&split,split)}else{flush();rec(ni,ri);tb=mk(true,true)}
@@ -3156,6 +3159,8 @@ document.addEventListener("keydown",e=>{if(e.target.id!=="cloQ"||e.key!=="Enter"
 
 // ---- แถบสถานะมุมขวาบน: ฉบับของหลักสูตร + การอัปเดตล่าสุด ----
 const CHANGELOG=[
+ ["30 พ.ย. 2569 (15:00)","เล่ม หมวด 3 แผนเทียบโอนและแผนปริญญาตรีใบที่ 2: ไม่บังคับขึ้นหน้าใหม่ระหว่างชั้นปี ตารางต่อเติมหน้าที่ว่าง (ภาคสมทบต่อเนื่องทั้งแผน) ตารางแต่ละภาคไม่ถูกตัด"],
+ ["30 พ.ย. 2569 (14:45)","เล่ม หมวด 3 คำอธิบายรายวิชา: ถ้าหน้าเหลือที่มากกว่า 35% ให้คำอธิบายรายวิชาถัดไปต่อในหน้านั้นและต่อข้ามหน้า (มีหัว รหัส ชื่อวิชา (ต่อ)) แทนการเว้นหน้าว่าง"],
  ["30 พ.ย. 2569 (14:30)","เล่ม หมวด 1 ตาราง SWOT · หมวด 2 ข้อ 3 ตารางรายละเอียดผลลัพธ์การเรียนรู้ และตารางกลยุทธ์การจัดการเรียนรู้/วิธีประเมิน: แยกรายการเป็นแถวย่อย ตัดขึ้นหน้าใหม่ได้ระหว่างรายการ ข้อความไม่ล้นทับท้ายกระดาษ"],
  ["30 พ.ย. 2569 (14:00)","เล่ม หมวด 5 ตารางอาจารย์: ดึงคุณวุฒิ/สาขาจากประวัติ ข4 แม้สะกดชื่อต่างเล็กน้อย (เช่น เอนก/อเนก สุทธิฤทธิ์) · ใช้ปริญญาสูงสุดที่กรอกชื่อปริญญาไว้ · ข้อความเตือนให้กรอกในหน้า ข4 เมื่อยังไม่มีข้อมูล"],
  ["30 พ.ย. 2569 (13:45)","การแบ่งหน้าเล่ม: แผนเทียบโอนและภาคสมทบ ตารางชั้นปีที่ 4 ต่อท้ายชั้นปีที่ 3 ในหน้าเดียวกัน แม้หมวด 3 เป็นฉบับแก้มือที่ยังมีตัวแบ่งหน้าเดิม"],
