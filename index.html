@@ -847,7 +847,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 30 พ.ย. 2569 (16:00)";
+const APP_VER="รุ่น 30 พ.ย. 2569 (16:15)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -1687,7 +1687,7 @@ function bookSecHtml(id){
     return `<h2 class="bk-h big">คำนำ</h2>${ind("ตามที่กระทรวงการอุดมศึกษา วิทยาศาสตร์ วิจัยและนวัตกรรมได้มีประกาศเรื่อง มาตรฐานคุณวุฒิระดับอุดมศึกษา พ.ศ.2565 และเกณฑ์มาตรฐานหลักสูตรระดับปริญญาตรี พ.ศ.2565 โดยมีวัตถุประสงค์เพื่อเป็นมาตรฐานให้สถาบันอุดมศึกษาใช้เป็นแนวทางในการพัฒนาหรือปรับปรุงหลักสูตร การจัดการเรียนการสอน และพัฒนาคุณภาพการจัดการศึกษา ให้สามารถผลิตบัณฑิตที่มีคุณภาพ และเพื่อประโยชน์ต่อการรับรองมาตรฐานคุณวุฒิในระดับอุดมศึกษา")}${ind(`คณะวิศวกรรมศาสตร์ จึงได้ปรับปรุงหลักสูตรวิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมเครื่องกล (หลักสูตรปรับปรุง พ.ศ. ${YEAR}) แบ่งเป็น 3 แขนงวิชา ได้แก่ ${trs.map(t=>"แขนงวิชา"+TRACKS[t]).join(" ")} โดยออกแบบตามแนวทางผลลัพธ์การเรียนรู้เป็นฐาน (OBE)`)}${ind("จึงหวังเป็นอย่างยิ่งว่า จะสามารถนำหลักสูตรนี้ไปใช้ในการจัดการเรียนการสอน และผลิตบัณฑิตออกสู่สังคมได้อย่างมีคุณภาพ")}<div class="bk-sign">คณะวิศวกรรมศาสตร์<br>มหาวิทยาลัยเทคโนโลยีราชมงคลกรุงเทพ</div><div class="bk-break"></div>${bookTocHtml()}`;
   }
   if(id==="h1"){
-    const rt=[];trs.forEach(t=>{rt.push([{t:"แขนงวิชา"+TRACKS[t],span:3,cls:"grp"}]);const L=resp.filter(f=>roleOf(f.id)===t);if(!L.length)rt.push([{h:bkTodo("ยังไม่ได้กำหนดผู้รับผิดชอบ"),span:3}]);L.forEach((f,i)=>rt.push([`${i+1}. ${formalName(f)}`,POS[qualOf(f.id).pos]||"",{h:bookDegHtml(f)}]))});
+    const rt=[];trs.forEach(t=>{rt.push([{t:"แขนงวิชา"+TRACKS[t],span:3,cls:"grp"}]);const L=resp.filter(f=>roleOf(f.id)===t);if(!L.length)rt.push([{h:bkTodo("ยังไม่ได้กำหนดผู้รับผิดชอบ"),span:3}]);L.forEach((f,i)=>rt.push([{h:nameTwoLines(`${i+1}. `,formalName(f))},POS[qualOf(f.id).pos]||"",{h:bookDegHtml(f)}]))});
     const grpNeeds=g=>na.filter(n=>n.g===g&&n.st==="have");
     return `<h2 class="bk-h big">รายละเอียดหลักสูตร</h2><h2 class="bk-h big">หลักสูตรวิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมเครื่องกล<br>หลักสูตรปรับปรุง พ.ศ. ${YEAR}</h2>
     <p><b>ชื่อสถาบันอุดมศึกษา</b> มหาวิทยาลัยเทคโนโลยีราชมงคลกรุงเทพ</p><p><b>คณะ / ภาควิชา</b> คณะวิศวกรรมศาสตร์ ภาควิชาวิศวกรรมเครื่องกล</p>${H("หมวดที่ 1 ข้อมูลทั่วไป")}
@@ -2571,6 +2571,8 @@ const FAC_EE_NOTE="หลักสูตรมี 3 แขนงวิชา แ
 const EE_RX=/ไฟฟ้า|อิเล็กทรอนิกส์|Electrical|Electronic/i;const eeAuto=id=>(cvOf(id).deg||[]).some(d=>EE_RX.test(d.name||""));
 const eeQual=id=>{if(homeOf(id)==="EE")return true;const v=((state.team&&state.team.eeq)||{})[id];return v==null?eeAuto(id):!!v};
 async function saveTeam(t){state.team=t;render();await dbWrite(db=>db.doc("program/team").set({...t,updatedAt:new Date().toISOString()}),"อาจารย์ผู้รับผิดชอบหลักสูตร")}
+// ชื่อในบรรทัดแรก นามสกุลขึ้นบรรทัดใหม่ (เยื้องตรงกับชื่อ) ไม่ให้นามสกุลถูกตัดกลางคำ
+const nameTwoLines=(pre,n)=>{const m=String(n||"").trim().match(/^(.*\S)\s+(\S+)$/);return m?`<span style="white-space:nowrap">${esc(pre+m[1])}</span><br><span style="display:inline-block;padding-left:${pre?"1.1em":"0"};white-space:nowrap">${esc(m[2])}</span>`:esc(pre+n)};
 const formalName=f=>{const n=shortName(f.name),p=qualOf(f.id).pos;return p&&p!=="L"?POS[p]+n:p==="L"?"นาย"+n:n};
 const shortName=n=>String(n||"").trim().replace(/^(?:ผู้ช่วยศาสตราจารย์|รองศาสตราจารย์|ศาสตราจารย์|อาจารย์|นางสาว|นาย|นาง)\s*/,"").replace(/^(?:[ก-๙A-Za-z]{1,4}\.)+\s*/,"").trim();
 const initials=n=>{const s=shortName(n);return /^[เแโใไ]/.test(s)?s.slice(0,2):s.slice(0,1)};
@@ -3159,6 +3161,7 @@ document.addEventListener("keydown",e=>{if(e.target.id!=="cloQ"||e.key!=="Enter"
 
 // ---- แถบสถานะมุมขวาบน: ฉบับของหลักสูตร + การอัปเดตล่าสุด ----
 const CHANGELOG=[
+ ["30 พ.ย. 2569 (16:15)","เล่มหลักสูตร หมวด 1 ข้อ 12: ชื่ออาจารย์ผู้รับผิดชอบหลักสูตรอยู่บรรทัดแรก นามสกุลขึ้นบรรทัดใหม่"],
  ["30 พ.ย. 2569 (16:00)","เล่มหลักสูตร: ตารางที่ถูกตัดข้ามหน้า (เช่น ตาราง SWOT หมวด 1) มีเส้นปิดท้ายตารางที่ท้ายหน้าเสมอ"],
  ["30 พ.ย. 2569 (15:45)","คณะกรรมการวิพากษ์หลักสูตรกรอกเฉพาะอีเมล (ไม่ต้องมีรหัสผ่าน) ใช้การเข้าระบบแบบไม่ระบุตัวตนของ Supabase สิทธิ์ดูอย่างเดียว ไม่เห็นแถบผู้ดูแลระบบและประวัติอาจารย์"],
  ["30 พ.ย. 2569 (15:30)","คณะกรรมการวิพากษ์หลักสูตรเข้าระบบด้วยอีเมลและรหัสผ่านได้โดยตรงในหน้าเข้าสู่ระบบ ไม่ต้องมีบัญชี Google (กรรมการหลักสูตรสร้างบัญชีให้ใน Supabase)"],
