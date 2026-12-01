@@ -433,9 +433,9 @@ C("4-116-303","การประลองทางวิศวกรรมเ�
 C("4-116-307","การเตรียมโครงงานวิศวกรรมเครื่องกล",2,1,3,2,"CORE",A,"Y3S2","ME","mech",{4:"R",5:"R",6:"R"},[],{force:true}),
 C("4-116-408","โครงงานวิศวกรรมเครื่องกล",2,0,6,0,"CORE",A,"Y4S1","ME","mech",{4:"M",5:"M",6:"M"},[],{capstone:true}),
 C("4-116-102","การปฏิบัติงานยานยนต์",2,0,6,0,"TR",["ME"],"Y3S2","ME","auto",{3:"I",5:"R",6:"I"},[],{force:true}),
-C("4-112-307","การทำความเย็นและปรับอากาศ",3,3,0,6,"TR",["ME"],"Y3S2","ME","thermo",{3:"R",4:"R"},["thermalsys"]),
+C("4-112-307","การทำความเย็นและปรับอากาศ",3,3,0,6,"TR",["ME"],"Y4S1","ME","thermo",{3:"R",4:"R"},["thermalsys"],{force:true}),
 C("4-111-411","ระบบวิศวกรรมเครื่องกลในอาคารสูง",3,3,0,6,"TR",["ME"],"Y3S1","ME","thermo",{3:"R",4:"R",5:"R",6:"R"},[],{force:true}),
-C("4-112-407","การออกแบบระบบทางความร้อน",3,3,0,6,"TR",["ME"],"Y4S1","ME","thermo",{3:"M",4:"M",5:"R"},["energyconv"]),
+C("4-112-407","การออกแบบระบบทางความร้อน",3,3,0,6,"TR",["ME"],"Y3S2","ME","thermo",{3:"M",4:"M",5:"R"},["energyconv"],{force:true}),
 C("4-116-304","การประลองทางวิศวกรรมเครื่องกล 3",2,0,6,0,"TR",["ME"],"Y4S1","ME","thermo",{3:"M",4:"M",5:"R"}),
 C("4-113-207","การปฏิบัติงานยานยนต์ไฟฟ้า",2,0,6,0,"TR",["EV"],"Y3S2","ME","auto",{3:"I",5:"R",6:"I"},[],{proposed:true,force:true}),
 C("4-113-315","เทคโนโลยีแบตเตอรี่ ระบบจัดการแบตเตอรี่ และการจัดการความร้อน",3,2,3,4,"TR",["EV"],"Y3S2","ME","auto",{3:"R",4:"R",6:"R"},["thermalsys"],{proposed:true,force:true}),
@@ -848,7 +848,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 1 ธ.ค. 2569 (23:30)";
+const APP_VER="รุ่น 1 ธ.ค. 2569 (23:45)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -3189,6 +3189,7 @@ document.addEventListener("keydown",e=>{if(e.target.id!=="cloQ"||e.key!=="Enter"
 
 // ---- แถบสถานะมุมขวาบน: ฉบับของหลักสูตร + การอัปเดตล่าสุด ----
 const CHANGELOG=[
+ ["1 ธ.ค. 2569 (23:45)","แผน ข. ทุกแขนงจบใน 3.5 ปี: สลับ 4-112-407 การออกแบบระบบทางความร้อน (ไป ปี 3/2) กับ 4-112-307 การทำความเย็นและปรับอากาศ (ไป ปี 4/1) ในแขนงวิศวกรรมเครื่องกล หน่วยกิตรายภาคและภาระสอนภาค 1/2 เท่าเดิม"],
  ["1 ธ.ค. 2569 (23:30)","แผน ข.: 4-110-101 เทียบโอนโดยการจัดทดสอบตามระเบียบมหาวิทยาลัย · 4-122-201 กระบวนการผลิต เทียบโอนไม่ได้ (องค์ความรู้บังคับสภาวิศวกร 2.1) · เทียบโอนเท่ากันทุกสาขา 30 หน่วยกิต"],
  ["1 ธ.ค. 2569 (23:15)","แผน ข. เทียบโอน ปวส.: ชุดเทียบโอนตามหลักสูตร ปวส. สอศ. 2567/2563 (เพิ่ม 0-124-004, 0-125-006 ตัด 0-124-005) และตารางแนวทางเทียบโอนรายวิชา ปวส. → หลักสูตร 2571 สำหรับงานทะเบียน (ก5 และเล่มหลักสูตร หมวด 3)"],
  ["1 ธ.ค. 2569 (23:00)","แผน ข. (เทียบโอน ปวส. ภาคปกติ) เท่านั้น: เกลี่ยหน่วยกิตให้ใกล้เคียงกันทุกภาค ไม่มีภาคฤดูร้อน วิชาห้องคอมพิวเตอร์ไม่ซ้อนภาค และเรียนวิชาปฏิบัติงานของแขนงก่อนวิชาแขนงปี 4"],
