@@ -847,7 +847,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 1 ธ.ค. 2569 (17:30)";
+const APP_VER="รุ่น 1 ธ.ค. 2569 (18:15)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -2454,6 +2454,19 @@ function cloTodoPanel(all,gs){
    <div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0">${T("desc","ยังไม่มีคำอธิบายรายวิชา",noDesc.length)}${T("clo","ยังไม่มี CLO / ยังเป็นร่างตั้งต้น",noClo.length)}${T("bad","CLO ยังไม่สอดรับหรือมีคำเตือน",bad.length)}</div>
    ${L.length?`<div class="scroll" style="max-height:320px;overflow:auto"><table><tr><th>รหัส</th><th>รายวิชา</th><th>ผู้รับผิดชอบ</th><th>ที่ยังขาด</th><th></th></tr>${L.map(x=>`<tr${x.code===state.cloCourse?' style="background:var(--accent-soft)"':""}><td class="mono">${esc(x.code)}</td><td>${esc(x.th)}<div class="small muted">${esc(TERM_TH[x.term]||"")}</div></td><td class="small">${esc(ownerLabel(x))}</td><td class="small">${why(x).map(esc).join("<br>")}</td><td><button class="sm" data-opencourse="${esc(x.code)}">เปิด</button></td></tr>`).join("")}</table></div>`:'<p class="small">'+pill("pass","ครบทุกวิชาแล้ว")+'</p>'}
   </section>`}
+// ---- วิชาบังคับก่อน: ข้อความแสดงผล และตรวจลำดับในแผนปกติ 4 ปี ----
+const termOrd=t=>{const m=String(t||"").match(/^Y(\d)(S1|S2|SS)$/);return m?+m[1]*3+({S1:0,S2:1,SS:2})[m[2]]:99};
+const cNm=code=>{const x=COURSES.find(y=>y.code===code);return x?x.th:""};
+const preNext=code=>Object.entries(PREREQ).filter(([,v])=>v.p.includes(code)).map(([k])=>k).filter((k,i,a)=>a.indexOf(k)===i&&COURSES.some(c=>c.code===k));
+function prereqOrderIssues(){const out=[];Object.keys(TRACKS).forEach(tk=>{const L=COURSES.filter(c=>inTrack(c,tk));const at={};L.forEach(c=>at[c.code]=c.term);
+  Object.entries(PREREQ).forEach(([c,v])=>{if(!at[c])return;v.p.forEach(p=>{if(!at[p])return;const bad=v.co?termOrd(at[p])>termOrd(at[c]):termOrd(at[p])>=termOrd(at[c]);
+    if(bad&&!out.some(o=>o.c===c&&o.p===p))out.push({c,p,co:!!v.co,tc:at[c],tp:at[p]})})})});return out}
+function prereqHtml(code,full){const pq=PREREQ[code],nx=preNext(code);const iss=prereqOrderIssues().filter(o=>o.c===code);
+  const pre=pq?pq.p.map(p=>`<span class="mono">${esc(p)}</span> ${esc(cNm(p))}`).join(" และ ")+(pq.co?" (เรียนควบคู่กันได้)":""):"ไม่มี";
+  if(!full)return pq?`<div class="small" style="color:var(--accent)">วิชาบังคับก่อน: ${pre}</div>`:"";
+  return `<div class="row small" style="margin-bottom:6px;gap:6px;align-items:baseline"><span class="muted">วิชาบังคับก่อน</span><span>${pre}</span></div>`
+   +(nx.length?`<div class="row small" style="margin-bottom:6px;gap:6px;align-items:baseline"><span class="muted">เป็นวิชาบังคับก่อนของ</span><span>${nx.map(k=>`<span class="mono">${esc(k)}</span> ${esc(cNm(k))}`).join(" · ")}</span></div>`:"")
+   +iss.map(o=>`<div class="small" style="color:var(--fail);margin-bottom:6px">${pill("fail","ลำดับไม่ถูกต้อง")} แผนการเรียนจัดวิชานี้ (${esc(TERM_TH[o.tc]||o.tc)}) ${o.co?"ก่อน":"ไม่หลัง"}วิชาบังคับก่อน ${esc(o.p)} (${esc(TERM_TH[o.tp]||o.tp)}) ปรับภาคที่เรียนได้ในแถบ ก5</div>`).join("")}
 function viewClo(){
   const F=state.faculty,gs=cloCourseGroups();
   const all=COURSES.filter(c=>c.g!=="FREE"&&!(c.fl&&c.fl.slot)&&c.g!=="GE");
@@ -2475,7 +2488,7 @@ function viewClo(){
     <label class="ctl"><input type="checkbox" id="mineOnly" ${state.cloMine?"checked":""} ${state.me?"":"disabled"}> เฉพาะวิชาของฉัน</label>
     <button id="ownFromLoad" ${dis()}>ดึงผู้รับผิดชอบจากภาระสอน</button></span></div>
     <p class="lead">กรรมการกำหนดผู้รับผิดชอบรายวิชา แล้วผู้สอนเลือกชื่อตัวเองเพื่อดูเฉพาะวิชาของตน คอลัมน์ "หลักสูตรกำหนด" คือ PLO และระดับที่วิชานี้ต้องรับผิดชอบตาม Curriculum Mapping ระบบเทียบ CLO ที่กรอกกับค่านี้</p>
-    <div class="scroll"><table>${gs.map(g=>`<tr class="cq-g"><th colspan="6" style="background:var(--soft);color:var(--ink)">${g.t} · ${g.L.length} วิชา</th></tr><tr><th>รหัส</th><th>รายวิชา</th><th>หลักสูตรกำหนด</th><th>ผู้รับผิดชอบ</th><th>สถานะ CLO</th><th></th></tr>${g.L.map(x=>{const s=courseStatus(x.code);return `<tr class="cq-r" data-q="${esc(cqKey(x))}"${x.code===state.cloCourse?' style="background:var(--accent-soft)"':""}><td class="mono">${esc(x.code)}</td><td>${esc(x.th)}<div class="small muted">${TERM_TH[x.term]||""} · ${x.cr} นก.${x.dept==="EXT"?" · สอนโดยหน่วยงานอื่น":""}</div></td><td><div class="chips">${expTxt(x.code)}</div></td><td>${ownerSel(x.code)}</td><td>${pillOf(s)}</td><td><button class="sm${x.code===state.cloCourse?" primary":""}" data-opencourse="${esc(x.code)}">กรอก CLO</button></td></tr>`}).join("")}`).join("")}</table></div></section>`;
+    <div class="scroll"><table>${gs.map(g=>`<tr class="cq-g"><th colspan="6" style="background:var(--soft);color:var(--ink)">${g.t} · ${g.L.length} วิชา</th></tr><tr><th>รหัส</th><th>รายวิชา</th><th>หลักสูตรกำหนด</th><th>ผู้รับผิดชอบ</th><th>สถานะ CLO</th><th></th></tr>${g.L.map(x=>{const s=courseStatus(x.code);return `<tr class="cq-r" data-q="${esc(cqKey(x))}"${x.code===state.cloCourse?' style="background:var(--accent-soft)"':""}><td class="mono">${esc(x.code)}</td><td>${esc(x.th)}<div class="small muted">${TERM_TH[x.term]||""} · ${x.cr} นก.${x.dept==="EXT"?" · สอนโดยหน่วยงานอื่น":""}</div>${prereqHtml(x.code)}</td><td><div class="chips">${expTxt(x.code)}</div></td><td>${ownerSel(x.code)}</td><td>${pillOf(s)}</td><td><button class="sm${x.code===state.cloCourse?" primary":""}" data-opencourse="${esc(x.code)}">กรอก CLO</button></td></tr>`}).join("")}`).join("")}</table></div></section>`;
   const subChips=(sel,i)=>`<div class="chips">${PLOS.map(p=>`<span class="small muted" style="margin-left:4px">PLO${p.n}</span>${SUBS.filter(s=>s.plo===p.n).map(s=>`<label class="chk" title="${esc(s.t)}"><input type="checkbox" name="cs${i}" value="${s.code}" ${sel.includes(s.code)?"checked":""} ${cdis}>${s.code}</label>`).join("")}`).join("")}</div>`;
   const ico={err:"fail",warn:"warn",info:""};
   const issueList=arr=>arr.map(x=>`<div class="small" style="margin:2px 0">${x.lv==="info"?'<span class="pill" style="background:var(--soft);color:var(--muted)">ข้อสังเกต</span>':pill(ico[x.lv],x.lv==="err"?"ไม่สอดรับ":"เตือน")} ${esc(x.msg)}</div>`).join("");
@@ -2484,6 +2497,7 @@ function viewClo(){
   const canEd=state.isAdmin||(state.me&&owner===state.me);const cdis=canEd?"":"disabled";
   const editor=`<section class="panel" id="cloEditor"><div class="row" style="justify-content:space-between"><h2><span class="mono">${esc(c.code)}</span> ${esc(c.th)}</h2><span class="small muted">${TERM_TH[c.term]||""} · ${c.cr}(${c.t}-${c.p}-${c.s}) · ${GROUPS[c.g]} · ผู้สอน: ${esc(ownerLabel(c))}</span></div>
    <div class="row small" style="margin-bottom:8px"><span class="muted">หลักสูตรกำหนดให้วิชานี้รับผิดชอบ</span><span class="chips">${expTxt(c.code)}</span></div>
+   ${prereqHtml(c.code,true)}
    ${!canEd?`<div class="note">วิชานี้มอบหมายให้ ${esc(facName(owner))||"ผู้สอนที่ยังไม่กำหนด"} ท่านดูได้อย่างเดียว ผู้รับผิดชอบรายวิชาหรือกรรมการหลักสูตรเป็นผู้แก้ไข</div>`:state.me&&owner&&state.me!==owner?`<div class="note">วิชานี้มอบหมายให้ ${esc(facName(owner))} ท่านแก้ไขได้ในฐานะกรรมการหลักสูตร</div>`:""}
    ${state.cloOv[c.code]&&CLO_V[c.code]&&(state.cloOv[c.code].cloV||0)<CLO_V[c.code]&&!(state.cloDraft&&state.cloDraft.code===c.code)?`<div class="note" style="border-color:var(--accent)">หลักสูตรปรับปรุงร่าง CLO ของวิชานี้ (เทียบกับมหาวิทยาลัยอื่นและให้ครอบคลุม PLO ที่กำหนด) CLO ที่แสดงอยู่เป็นฉบับที่บันทึกไว้เดิม <button type="button" class="sm primary" data-useclo0="${esc(c.code)}">ดูร่าง CLO ฉบับปรับปรุง</button> <span class="small muted">กดแล้วตรวจ แก้ไข และกดบันทึกเพื่อยืนยัน</span></div>`:""}${!state.cloOv[c.code]&&CLO0[c.code]?'<div class="note">CLO ชุดนี้เป็นร่างตั้งต้น ผู้สอนแก้ไขแล้วกดบันทึกเพื่อยืนยัน</div>':""}
    ${courseIssues.length?`<div style="margin-bottom:8px">${issueList(courseIssues)}</div>`:items.length?`<div style="margin-bottom:8px">${pill("pass","CLO ทั้งวิชาสอดรับกับ PLO ที่หลักสูตรกำหนด")}</div>`:""}
@@ -2781,6 +2795,7 @@ function viewPlan(){
   ${yearHead(["3","4"])}
   ${tePoolHtml()}
   ${planSemNote()}
+  ${(()=>{const iss=prereqOrderIssues();return iss.length?`<div class="note" style="border-color:var(--fail)"><b>ลำดับวิชาบังคับก่อนไม่ถูกต้อง ${iss.length} คู่</b> ต้องเรียนวิชาบังคับก่อนในภาคการศึกษาก่อนหน้า<br>${iss.map(o=>`${esc(o.c)} ${esc(cNm(o.c))} (${esc(TERM_TH[o.tc]||o.tc)}) ต้องผ่าน ${esc(o.p)} ${esc(cNm(o.p))} (${esc(TERM_TH[o.tp]||o.tp)})`).join("<br>")}</div>`:`<div class="note">${pill("pass","ลำดับวิชาบังคับก่อนถูกต้องทุกวิชา")} แผนปกติ 4 ปีจัดวิชาบังคับก่อนไว้ภาคก่อนหน้าทุกคู่ แผนเทียบโอน ปวส. และภาคสมทบจัดตามวิชาบังคับก่อนโดยอัตโนมัติ</div>`})()}
   <div class="note">ช่อง "วิชาเลือกแขนง" นักศึกษาเลือกจากคลังวิชาเลือกแขนงตามกระบวนการในส่วนคลังวิชาเลือกแขนง</div>
   ${IRM_NOTE(true)}`;
 }
@@ -3169,6 +3184,9 @@ document.addEventListener("keydown",e=>{if(e.target.id!=="cloQ"||e.key!=="Enter"
 
 // ---- แถบสถานะมุมขวาบน: ฉบับของหลักสูตร + การอัปเดตล่าสุด ----
 const CHANGELOG=[
+ ["1 ธ.ค. 2569 (18:15)","แผนเทียบโอน ปวส.: เพิ่มรายวิชาเทียบโอน 0-121-001, 0-122-002, 0-123-003 และวิชาเลือกศึกษาทั่วไป 2 วิชา (รวมเทียบโอน 30 หน่วยกิต)"],
+ ["1 ธ.ค. 2569 (18:00)","ก3 แสดงวิชาบังคับก่อนและวิชาที่ต่อยอดของแต่ละวิชา · ก5 ตรวจลำดับวิชาบังคับก่อนของแผนปกติ 4 ปี"],
+ ["1 ธ.ค. 2569 (17:45)","แผนเทียบโอน ปวส./ภาคสมทบ: จัดตามวิชาบังคับก่อนทุกวิชา (เช่น เทอร์โมไดนามิกส์ก่อนกลศาสตร์ของไหล แคลคูลัส 1 ก่อนเทอร์โมไดนามิกส์)"],
  ["1 ธ.ค. 2569 (17:30)","แผนการเรียน (ก5) และ Curriculum Mapping: เพิ่มคำอธิบายตัวย่อ I R M ท้ายตาราง"],
  ["30 พ.ย. 2569 (16:45)","เล่มหลักสูตร: คำอธิบายรายวิชาที่ต่อข้ามหน้าคงแนวเยื้องเดิม (ผลลัพธ์การเรียนรู้ข้อ 2, 3, … ตรงแนวข้อ 1)"],
  ["30 พ.ย. 2569 (16:30)","ข้อ 12 หมวด 1: ตารางชื่อ/นามสกุลแบบใหม่แทนตารางในฉบับแก้มือให้อัตโนมัติ"],
@@ -3305,7 +3323,9 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")updClose()});
 // ---- ร่างแผนการศึกษา แผนเทียบโอน ปวส. และแผนปริญญาตรีใบที่ 2 (ข้อ A3) ----
 // รายวิชาพื้นฐานทางวิศวกรรมที่สภาวิศวกรใช้สอบความรู้เพื่อขอรับใบอนุญาต (สาขาเครื่องกล): โปรแกรมคอมพิวเตอร์ · สถิตยศาสตร์/พลศาสตร์ · เขียนแบบวิศวกรรม · วัสดุวิศวกรรม
 const COE_EXAM_BASIC=["4-000-103","4-111-102","4-111-203","4-000-102","4-111-205"];
-const ALT_CFG={pvs:{t:"แผนเทียบโอน ปวส. (ภาคปกติ)",cap:22,capSS:9,yoff:2,years:3,def:["FREE-1","FREE-2","0-124-005","4-110-101","4-122-201"],noTr:COE_EXAM_BASIC},
+const ALT_CFG={pvs:{t:"แผนเทียบโอน ปวส. (ภาคปกติ)",cap:22,capSS:9,yoff:2,years:3,def:["FREE-1","FREE-2","0-124-005","4-110-101","4-122-201","0-121-001","0-122-002","0-123-003","GE-7","GE-8"],
+  // เพิ่ม 1 ธ.ค. 2569 ตามผลการเทียบโอนจริงของนักศึกษา ปวส.: ภาษาไทย → 0-121-001 · สังคมกับสิ่งแวดล้อม → 0-123-003 · เทคนิคการพัฒนาบุคลิกภาพ → 0-122-002 · ภาษาอังกฤษทั่วไป, คณิตศาสตร์ทั่วไป → วิชาเลือกศึกษาทั่วไป · วิชาชีพ (เช่น การวิเคราะห์เครื่องยนต์) → เลือกเสรี
+  add:{v:2,codes:["0-121-001","0-122-002","0-123-003","GE-7","GE-8"]},noTr:COE_EXAM_BASIC},
   sec:{t:"แผนปริญญาตรีใบที่ 2 (ภาคสมทบ)",cap:10,capSS:6,yoff:3,years:3,defG:["GE","FREE","MS","EB"],engOnly:["4-116-307"],accOnly:COE_EXAM_BASIC}};
 const ALT_NOTE={noTr:"เป็นรายวิชาพื้นฐานทางวิศวกรรมที่สภาวิศวกรใช้สอบความรู้ ผู้เข้าศึกษาด้วยวุฒิ ปวส. เทียบโอนไม่ได้",accOnly:"เทียบโอนได้เฉพาะผู้สำเร็จปริญญาตรีจากหลักสูตรที่สภาวิศวกรรับรอง",engOnly:"ผู้สำเร็จ วศ.บ. เทียบโอนได้"};
 // ภาคสมทบ (ปริญญาตรีใบที่ 2): รูปแบบการจัดการเรียนการสอนแบบผสมผสาน · เทียบเคียง TNI ภาคพิเศษ, MUT แผนเสาร์-อาทิตย์, มสธ. (Flag ผู้จบปริญญาตรี) · สภาวิศวกร ข้อบังคับรับรองปริญญา ข้อ 8(2) 11 13
@@ -3315,11 +3335,11 @@ const SEC_ENG="ผู้สำเร็จการศึกษาวิศว�
 // ลำดับวิชาที่ต้องเรียนก่อน ใช้จัดลำดับในร่างแผน (ไม่ใช่วิชาบังคับก่อนอย่างเป็นทางการ)
 const ALT_SEQ=[["2-212-106","2-212-107"],["2-131-101","2-131-103"],["2-131-102","2-131-104"],["2-212-107","4-110-201"],["4-111-102","4-111-203"],["4-111-102","4-111-204"],["4-111-204","4-111-308"],["4-111-203","4-111-306"],["4-111-203","4-114-302"],["4-112-201","4-112-306"],["4-112-203","4-112-306"],["4-112-201","4-112-408"],["4-112-306","4-112-407"],["4-116-202","4-116-303"],["4-116-303","4-116-304"],["4-116-307","4-116-408"],["4-001-301","4-116-302"]];
 const altReal=c=>!(c.fl&&c.fl.pool);
-function altTransfer(k){const cfg=ALT_CFG[k],no=new Set(cfg.noTr||[]);const S=state.altplan&&state.altplan[k];if(Array.isArray(S))return S.filter(x=>!no.has(x));
+function altTransfer(k){const cfg=ALT_CFG[k],no=new Set(cfg.noTr||[]);const S=state.altplan&&state.altplan[k];if(Array.isArray(S)){let L=S.filter(x=>!no.has(x));if(cfg.add&&(state.altplan[k+"V"]||0)<cfg.add.v)L=[...new Set([...L,...cfg.add.codes])];return L}
   if(cfg.def)return cfg.def.filter(x=>!no.has(x));const cond=new Set(cfg.engOnly||[]),acc=new Set(cfg.accOnly||[]);return COURSES.filter(c=>(cfg.defG.includes(c.g)||acc.has(c.code))&&altReal(c)&&!cond.has(c.code)).map(c=>c.code).filter((x,i,s)=>s.indexOf(x)===i)}
 function altSchedule(k,t){const cfg=ALT_CFG[k],tr=new Set(altTransfer(k));
   const L=trackCourses(t).filter(c=>altReal(c)&&!tr.has(c.code));const coop=L.filter(c=>c.fl&&c.fl.coop);
-  const flex=c=>c.g==="GE"||c.g==="FREE";const dep={};const depth=x=>{if(dep[x]!=null)return dep[x];dep[x]=0;let d=0;ALT_SEQ.forEach(([p,q])=>{if(p===x)d=Math.max(d,1+depth(q))});return dep[x]=d};
+  const flex=c=>c.g==="GE"||c.g==="FREE";const dep={};const SEQ=[...ALT_SEQ,...Object.entries(PREREQ).flatMap(([q,v])=>v.co?[]:v.p.map(p=>[p,q]))];const depth=x=>{if(dep[x]!=null)return dep[x];dep[x]=0;let d=0;SEQ.forEach(([p,q])=>{if(p===x)d=Math.max(d,1+depth(q))});return dep[x]=d};
   const rest=L.filter(c=>!(c.fl&&c.fl.coop)).sort((a,b)=>(flex(a)-flex(b))||TERMS.indexOf(a.term)-TERMS.indexOf(b.term)||depth(b.code)-depth(a.code));
   const isSS=i=>i%3===2;let load,at,coopIdx;
   const place=ci=>{load=[];at={};coopIdx=ci;
@@ -3329,6 +3349,8 @@ function altSchedule(k,t){const cfg=ALT_CFG[k],tr=new Set(altTransfer(k));
   const semFix=c=>(c.dept==="ME"||(c.fl&&c.fl.slot&&c.g==="TE"&&k!=="sec"))&&!/SS$/.test(c.term); // ภาคสมทบเลือกวิชาเลือกแขนงที่เปิดภาค 2 ได้
   rest.forEach(c=>{const oy=+c.term[1]||1;
     let lo=flex(c)?0:Math.max(0,Math.max(0,oy-cfg.yoff)*3-1);ALT_SEQ.forEach(([a,b])=>{if(b===c.code&&at[a]!=null)lo=Math.max(lo,at[a]+1)});
+    // วิชาบังคับก่อน (PREREQ): ต้องเรียนวิชาบังคับก่อนในภาคก่อนหน้า (เรียนควบคู่ได้ = ภาคเดียวกัน) ยกเว้นวิชาที่เทียบโอนแล้ว
+    const pq=PREREQ[c.code];if(pq)pq.p.forEach(a=>{if(at[a]!=null)lo=Math.max(lo,at[a]+(pq.co?0:1))});
     const ss=/SS$/.test(c.term),noSS=!sumOK(c),fx=semFix(c),sm=c.term.slice(-1);const ok=(i,allowSS,soft)=>i!==coopIdx&&(!isSS(i)||ss||(allowSS&&!noSS&&!fx))&&(!(fx||soft)||isSS(i)||String(i%3+1)===sm||!/^[12]$/.test(sm))&&(load[i]||0)+c.cr<=cap(i,c);
     let i=-1;for(const [allowSS,soft] of [[false,!flex(c)],[false,false],[true,false]]){const lim=soft?Math.min(coopIdx,cfg.years*3-1):coopIdx;for(let j=lo;j<lim;j++){if(ss&&!isSS(j)&&j<lo+3)continue;if(ok(j,allowSS,soft)){i=j;break}}if(i>=0)break}
     if(i<0){i=coopIdx+1;while(!ok(i,false))i++}
@@ -3352,7 +3374,7 @@ function altEditorHtml(){const ed=state.isAdmin;const trs=Object.keys(TRACKS);
    <div class="scroll"><table class="small"><tr><th>รหัส</th><th>รายวิชา</th><th>นก.</th><th>แผนปกติ</th><th>เทียบโอน ปวส.</th><th>เทียบโอน ป.ตรีใบที่ 2</th></tr>${pool.map(c=>`<tr><td class="mono">${esc(c.code)}</td><td>${esc(c.th)}</td><td>${c.cr}</td><td class="small">${esc(TERM_TH[c.term]||"")}</td>${["pvs","sec"].map(k=>`<td style="text-align:center"><input type="checkbox" data-alt="${k}" value="${esc(c.code)}" ${altTransfer(k).includes(c.code)?"checked":""} ${ed&&!(ALT_CFG[k].noTr||[]).includes(c.code)?"":"disabled"} title="${(ALT_CFG[k].noTr||[]).includes(c.code)?ALT_NOTE.noTr:(ALT_CFG[k].accOnly||[]).includes(c.code)?ALT_NOTE.accOnly:""}" aria-label="เทียบโอน ${esc(c.code)} ${k}">${(ALT_CFG[k].accOnly||[]).includes(c.code)?'<span class="small muted"> ***</span>':""}</td>`).join("")}</tr>`).join("")}
    <tr><th colspan="4" style="text-align:right">รวมเทียบโอน / เรียนจริง / ระยะเวลา (แขนง${esc(TRACKS[trs[0]])})</th>${["pvs","sec"].map(k=>{const S=altSchedule(k,trs[0]);return `<th>${sumCr(S.tr)} / ${sumCr(trackCourses(trs[0]).filter(c=>!(c.fl&&c.fl.pool)))-sumCr(S.tr)} นก. · ${S.years} ปี</th>`}).join("")}</tr></table></div></section>`}
 document.addEventListener("change",async e=>{const k=e.target.dataset&&e.target.dataset.alt;if(!k)return;const cur=new Set(altTransfer(k));e.target.checked?cur.add(e.target.value):cur.delete(e.target.value);
-  state.altplan={...(state.altplan||{}),[k]:[...cur]};render();await dbWrite(db=>db.doc("program/altplan").set({...state.altplan,updatedAt:new Date().toISOString()}),"แผนเทียบโอน")});
+  state.altplan={...(state.altplan||{}),[k]:[...cur],...(ALT_CFG[k].add?{[k+"V"]:ALT_CFG[k].add.v}:{})};render();await dbWrite(db=>db.doc("program/altplan").set({...state.altplan,updatedAt:new Date().toISOString()}),"แผนเทียบโอน")});
 
 // ---- แก้ข้อความทั้งเล่มตามผลการตรวจ (ข้อ A4): ช่องกรอกด้วยมือ ฉบับแก้มือ และไฟล์ Word ที่อัปโหลด ----
 const FIX_RULES=[
