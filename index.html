@@ -848,7 +848,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 2 ธ.ค. 2569 (02:15)";
+const APP_VER="รุ่น 2 ธ.ค. 2569 (10:30)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -2776,9 +2776,93 @@ function viewPlanAlt(k){const cfg=ALT_CFG[k],tk=k==="sec"?"ME":state.track,inter
   <div class="row" style="margin-bottom:12px">${k==="sec"?`<span class="tag">แขนงวิชา${esc(TRACKS.ME)} เท่านั้น</span><span class="muted small">วิชาเลือกแขนงเลือกได้จากคลังของทุกแขนง ·</span>`:trackSeg()}<span class="muted small">เทียบโอน ${sumCr(tr)} · เรียนในหลักสูตร ${sumCr(rest)} หน่วยกิต · ${S.years} ปีการศึกษา${k==="pvs"?" · เผื่อหน่วยกิตไว้ภาคละ "+altSpare(k).join("–")+" นก. สำหรับรายวิชาที่เทียบโอนไม่ได้":""}${trackStart?" · เริ่มวิชาของแขนง "+esc(trackStart.name):""}</span><button class="sm" data-gohash="#book/review">แก้รายวิชาที่เทียบโอน (ค4)</button></div>
   <section class="panel"><h2>รายวิชาที่เทียบโอนได้ <span class="muted small num">· ${sumCr(tr)} หน่วยกิต</span></h2>${tr.length?planRowsHtml(tr):'<p class="muted small">ยังไม่ได้กำหนดรายวิชาที่เทียบโอน</p>'}</section>
   ${k==="pvs"?pvsMapPanel():""}
+  ${k==="pvs"?planChartPanel("pvs"):""}
   ${planSemNote()}
   ${yrs.map(y=>{const sl=S.slots.filter(x=>Math.floor(x.i/3)+1===y);return `<h2 style="margin:18px 0 6px">ชั้นปีที่ ${y} <span class="muted small num">· ${sumCr(sl.flatMap(x=>x.cs))} หน่วยกิต</span></h2>`+sl.map(x=>`<section class="panel"><h2>${esc(x.name)} <span class="muted small num">· ${sumCr(x.cs,c=>!(c.fl&&c.fl.nc))} หน่วยกิต</span></h2>${planRowsHtml(x.cs)}</section>`).join("")}).join("")}
   <div class="note">แผนนี้เป็นแผนเดียวกับที่ใส่ในเล่ม มคอ.2 หมวด 3 ข้อ 3.3 ${k==="pvs"?"(แผน ข.)":"(แผน ค.)"} ผู้ที่เทียบโอนได้ไม่ครบให้ลงเรียนรายวิชาที่ขาดเพิ่มตามแผนปกติ${(cfg.noTr||[]).length?" · "+cfg.noTr.join(", ")+" "+ALT_NOTE.noTr:""}${(cfg.engOnly||[]).length?" · ผู้จบ วศ.บ. เทียบโอน "+cfg.engOnly.join(", ")+" เพิ่มได้":""}${(cfg.accOnly||[]).length?" · "+cfg.accOnly.join(", ")+" (วิชาพื้นฐานที่สภาวิศวกรใช้สอบ) "+ALT_NOTE.accOnly+" แผนนี้แสดงกรณีเทียบโอนได้":""}</div>`}
+// ---- ผังแผนการเรียน (รูปแบบเดียวกับแผนการเรียนหลักสูตร 2566): กล่องรายวิชาตามภาค สีตามหมวด ลูกศรวิชาบังคับก่อน ----
+const PC_COL={GE:"#3d3d3d",MS:"#2f5fd0",EB:"#2b8a3e",CORE:"#c99400",TR:"#c2185b",TE:"#e8590c",EXP:"#c92a2a",FREE:"#6741d9"};
+const PC_SEM=["ภาคการศึกษาที่ 1","ภาคการศึกษาที่ 2","ภาคฤดูร้อน"];
+function planChartData(k,t,intern){const tn=TRACKS[t];
+  if(k==="pvs"){const S=altSchedule("pvs",t,{intern});
+    const cols=S.slots.filter(x=>x.cs.length).map(x=>({y:Math.floor(x.i/3)+1,s:x.i%3,cs:x.cs}));
+    return {title:`แผนการเรียน ข. หลักสูตรเทียบโอน ปวส. (ภาคปกติ) · ${intern?"แนวทางที่ 2 ฝึกงาน (ภาคฤดูร้อนปีที่ 2)":"แนวทางที่ 1 สหกิจศึกษา (ปีที่ 4 ภาค 1)"}`,track:tn,cols,tr:S.tr,years:S.years}}
+  const L=trackCourses(t).filter(c=>!(c.fl&&c.fl.pool));const cols=TERMS.map(k=>({y:+k[1],s:k.endsWith("SS")?2:+k[3]-1,cs:L.filter(c=>c.term===k)})).filter(x=>x.cs.length);
+  return {title:"แผนการเรียน ก. หลักสูตร 4 ปี (ผู้จบ ม.6 / ปวช.) · แผนสหกิจศึกษา",track:tn,cols,tr:[],years:4}}
+function planChartSvg(D){
+  const colW=160,boxW=130,boxH=52,rowH=66,padL=14,top=150,trW=D.tr.length?150:0;
+  const nC=D.cols.length,W=padL*2+nC*colW-(colW-boxW)+(trW?trW+24:0);
+  const pos={},occ=D.cols.map(()=>[]);const inChart=new Set(D.cols.flatMap(c=>c.cs.map(x=>x.code)));
+  const preOf=c=>((PREREQ[c.code]||{}).p||[]).filter(p=>inChart.has(p));const isCo=c=>!!(PREREQ[c.code]||{}).co;
+  const free=(j,r)=>!occ[j][r];
+  D.cols.forEach((col,j)=>{const cs=col.cs;const coLab=new Map();cs.forEach(c=>{if(isCo(c)){const p=preOf(c)[0];if(p&&cs.some(x=>x.code===p))coLab.set(p,c)}});
+    const pref=c=>{const ps=preOf(c).map(p=>pos[p]).filter(Boolean);return ps.length?Math.min(...ps.map(q=>q.r)):null};
+    const succ=c=>D.cols.slice(j+1).some(cc=>cc.cs.some(x=>preOf(x).includes(c.code)));
+    const order=cs.filter(c=>!(isCo(c)&&coLab.get(preOf(c)[0])===c)).map(c=>({c,p:pref(c)})).sort((a,b)=>(a.p==null)-(b.p==null)||(a.p??0)-(b.p??0)||(succ(b.c)-succ(a.c)));
+    order.forEach(({c,p})=>{const lab=coLab.get(c.code),need=lab?2:1;const ok=r=>{for(let i=0;i<need;i++)if(!free(j,r+i))return false;return true};
+      let r=null;if(p!=null){for(let d=0;d<40&&r==null;d++){if(ok(p+d))r=p+d;else if(p-d>=0&&ok(p-d))r=p-d}}else{r=0;while(!ok(r))r++}
+      occ[j][r]=c.code;pos[c.code]={j,r};if(lab){occ[j][r+1]=lab.code;pos[lab.code]={j,r:r+1}}})});
+  const nR=Math.max(1,...occ.map(o=>o.length));
+  const trBoxH=46,trGap=6,trH=D.tr.length?D.tr.length*(trBoxH+trGap)+40:0;
+  const bodyH=Math.max(nR*rowH,trH);const credY=top+bodyH+16,legY=credY+40,leg2=legY+56,H=leg2+56;
+  const X0=j=>padL+j*colW,cy=r=>top+r*rowH+boxH/2,Y0=r=>top+r*rowH;
+  const nm=c=>c.g==="FREE"?"วิชาเลือกเสรี"+(String(c.code).match(/\d+$/)?" "+String(c.code).match(/\d+$/)[0]:""):c.th;
+  const cd=c=>c.fl&&c.fl.slot||/^(GE|FREE|TE)-/.test(c.code)?"x-xxx-xxx":c.code;
+  const box=(c,x,y,w,h)=>{const col=PC_COL[c.g]||"#555";return `<foreignObject x="${x}" y="${y}" width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" class="pc-b" style="border-color:${col};height:${h}px"><div class="pc-h" style="border-color:${col}"><span>${esc(cd(c))}</span><span>${c.cr} (${c.t}-${c.p}-${c.s})</span></div><div class="pc-n"${nm(c).length>40?' style="font-size:8.6px;line-height:1.08"':""}>${esc(nm(c))}</div></div></foreignObject>`};
+  let s="";
+  // หัวปี/ภาค
+  const yrs=[...new Set(D.cols.map(c=>c.y))];
+  yrs.forEach(y=>{const js=D.cols.map((c,j)=>c.y===y?j:-1).filter(j=>j>=0);const a=X0(js[0])+boxW/2,b=X0(js[js.length-1])+boxW/2,m=(a+b)/2;
+    s+=`<text x="${m}" y="${top-64}" class="pc-yr" text-anchor="middle">ปีที่ ${y}</text><path d="M${a} ${top-34} V${top-46} H${b} V${top-34}" class="pc-br"/>${js.length>1?`<path d="M${m} ${top-46} V${top-56}" class="pc-br"/>`:""}`});
+  D.cols.forEach((c,j)=>{s+=`<text x="${X0(j)+boxW/2}" y="${top-14}" class="pc-sem" text-anchor="middle">${PC_SEM[c.s]}</text>`});
+  // เส้นวิชาบังคับก่อน
+  const gUse={},lUse={};let lines="";
+  D.cols.forEach(col=>col.cs.forEach(c=>{const to=pos[c.code];preOf(c).forEach(p=>{const fr=pos[p];if(!fr)return;const co=isCo(c);
+    if(fr.j===to.j){const x=X0(to.j)+boxW/2;lines+=`<path d="M${x} ${Y0(Math.min(fr.r,to.r))+boxH} V${Y0(Math.max(fr.r,to.r))}" class="pc-co"/>`;return}
+    const sx=X0(fr.j)+boxW,sy=cy(fr.r),tx=X0(to.j),ty=cy(to.r),cls=co?"pc-co":"pc-ar",mk=co?"":' marker-end="url(#pcA)"';
+    const gk=fr.j,n1=gUse[gk]=(gUse[gk]||0)+1,gx1=sx+5+((n1-1)%6)*4;
+    if(to.j===fr.j+1){lines+=`<path d="M${sx} ${sy} H${gx1} V${ty} H${tx-2}" class="${cls}"${mk}/>`;return}
+    let straight=fr.r===to.r;for(let j=fr.j+1;j<to.j&&straight;j++)if(occ[j][fr.r])straight=false;
+    if(straight){lines+=`<path d="M${sx} ${sy} H${tx-2}" class="${cls}"${mk}/>`;return}
+    const lk=to.r,nl=lUse[lk]=(lUse[lk]||0)+1,ly=Y0(to.r)-(rowH-boxH)/2-4+((nl-1)%3)*4;const g2=to.j-1,n2=gUse[g2]=(gUse[g2]||0)+1,gx2=X0(to.j)-6-((n2-1)%5)*4;
+    lines+=`<path d="M${sx} ${sy} H${gx1} V${ly} H${gx2} V${ty} H${tx-2}" class="${cls}"${mk}/>`})}));
+  s+=lines;
+  D.cols.forEach((col,j)=>col.cs.forEach(c=>{const q=pos[c.code];s+=box(c,X0(j),Y0(q.r),boxW,boxH)}));
+  // หน่วยกิตรายภาค
+  D.cols.forEach((col,j)=>{const L=col.cs.filter(c=>!(c.fl&&c.fl.nc));const f=k=>L.reduce((a,c)=>a+(+c[k]||0),0);
+    s+=`<line x1="${X0(j)-6}" x2="${X0(j)+boxW+6}" y1="${credY-14}" y2="${credY-14}" class="pc-rule"/><text x="${X0(j)+boxW/2}" y="${credY+4}" class="pc-cr" text-anchor="middle">${f("cr")} (${f("t")}-${f("p")}-${f("s")})</text>`});
+  // รายวิชาที่เทียบโอน
+  if(D.tr.length){const x=padL+nC*colW-(colW-boxW)+24,y=top-50;s+=`<rect x="${x}" y="${y}" width="${trW}" height="${trH+50-10}" class="pc-trbox"/><text x="${x+trW/2}" y="${y+20}" class="pc-sem" text-anchor="middle">รายวิชาที่เทียบโอน</text><text x="${x+trW/2}" y="${y+38}" class="pc-small" text-anchor="middle">${sumCr(D.tr)} หน่วยกิต</text>`;
+    D.tr.forEach((c,i)=>{s+=box(c,x+12,top+i*(trBoxH+trGap)-4,trW-24,trBoxH)})}
+  // คำอธิบายสี
+  const all=D.cols.flatMap(c=>c.cs);const gs=Object.keys(GROUPS).filter(g=>sumCr(all,c=>c.g===g)||sumCr(D.tr,c=>c.g===g));
+  const lw=Math.min(170,(W-padL*2-6*(gs.length-1))/gs.length);
+  gs.forEach((g,i)=>{const x=padL+i*(lw+6),st=sumCr(all,c=>c.g===g),tv=sumCr(D.tr,c=>c.g===g);
+    s+=`<rect x="${x}" y="${legY}" width="${lw}" height="44" class="pc-lg" style="stroke:${PC_COL[g]}"/><text x="${x+lw-6}" y="${legY+16}" class="pc-small" text-anchor="end"><tspan font-weight="600">${st}</tspan> หน่วยกิต${tv?` (+โอน ${tv})`:""}</text><text x="${x+lw/2}" y="${legY+36}" class="pc-small" text-anchor="middle">${esc(GROUPS[g])}</text>`});
+  const tot=sumCr(all)+sumCr(D.tr),lx=W/2-190;
+  s+=`<rect x="${lx}" y="${leg2}" width="190" height="44" class="pc-lg" style="stroke:#222;stroke-width:1.6"/><text x="${lx+95}" y="${leg2+20}" class="pc-sem" text-anchor="middle">รวม ${tot} หน่วยกิต</text><text x="${lx+95}" y="${leg2+37}" class="pc-small" text-anchor="middle">${D.tr.length?`เรียน ${sumCr(all)} + เทียบโอน ${sumCr(D.tr)}`:"ตลอดหลักสูตร"}</text>
+   <path d="M${lx+230} ${leg2+14} H${lx+272}" class="pc-ar" marker-end="url(#pcA)"/><text x="${lx+280}" y="${leg2+18}" class="pc-small">วิชาบังคับก่อน</text>
+   <path d="M${lx+230} ${leg2+34} H${lx+272}" class="pc-co"/><text x="${lx+280}" y="${leg2+38}" class="pc-small">วิชาเรียนร่วม</text>`;
+  const head=`<text x="${W/2}" y="28" class="pc-t1" text-anchor="middle">${esc(D.title)}</text><text x="${W/2}" y="54" class="pc-t2" text-anchor="middle">หลักสูตรวิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมเครื่องกล (หลักสูตรปรับปรุง พ.ศ. 2571) · แขนง${esc(D.track)}</text>`;
+  return `<svg class="pc-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(D.title+" แขนง"+D.track)}"><defs><marker id="pcA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#222"/></marker></defs>${head}${s}</svg>`}
+const PC_CSS=`.pc-svg{width:100%;height:auto;display:block;background:#fff;font-family:Sarabun,"IBM Plex Sans Thai",sans-serif;color:#111}
+.pc-svg .pc-t1{font-size:19px;font-weight:600;fill:#111}.pc-svg .pc-t2{font-size:15px;fill:#111}.pc-svg .pc-yr{font-size:15px;font-weight:600;fill:#111}.pc-svg .pc-sem{font-size:12.5px;font-weight:600;fill:#111}.pc-svg .pc-small{font-size:10.5px;fill:#222}.pc-svg .pc-cr{font-size:12px;font-weight:600;fill:#111}
+.pc-svg .pc-br{fill:none;stroke:#222;stroke-width:1.3}.pc-svg .pc-ar{fill:none;stroke:#222;stroke-width:1.1}.pc-svg .pc-co{fill:none;stroke:#222;stroke-width:1.1;stroke-dasharray:4 3}.pc-svg .pc-rule{stroke:#222;stroke-width:1}
+.pc-svg .pc-trbox{fill:#fff;stroke:#222;stroke-width:1.2;stroke-dasharray:6 4}.pc-svg .pc-lg{fill:#fff;stroke-width:1.4}
+.pc-b{box-sizing:border-box;border:1.4px solid;background:#fff;font-family:Sarabun,"IBM Plex Sans Thai",sans-serif;color:#111;display:flex;flex-direction:column;overflow:hidden}
+.pc-h{display:flex;justify-content:space-between;border-bottom:1px solid;padding:0 4px;font-size:9.5px;line-height:14px;white-space:nowrap}.pc-h span:first-child{font-weight:600}
+.pc-n{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;line-height:1.15;padding:1px 4px}`;
+function planChartSheets(which){const T=Object.keys(TRACKS);const L=[];
+  if(which==="all"){T.forEach(t=>L.push(["reg",t,false]));T.forEach(t=>L.push(["pvs",t,false]));T.forEach(t=>L.push(["pvs",t,true]))}
+  else L.push(which);return L.map(([k,t,i])=>planChartSvg(planChartData(k,t,i)))}
+function planChartPanel(k){const t=state.track,intern=k==="pvs"&&state.pvsPath==="intern";
+  return `<section class="panel"><h2>ผังแผนการเรียน <span class="muted small">· รูปแบบเดียวกับแผนการเรียนหลักสูตร 2566 สำหรับแจกนักศึกษา</span></h2>
+  <p class="small muted">กล่องรายวิชาเรียงตามภาคการศึกษา สีกรอบตามหมวดวิชา ลูกศรคือวิชาบังคับก่อน เส้นประคือวิชาเรียนร่วม ผังสร้างจากแผนการเรียนในหน้านี้โดยอัตโนมัติ เปลี่ยนแขนงหรือแนวทางที่ปุ่มด้านบน</p>
+  <div class="row" style="margin-bottom:8px">${k==="reg"?trackSeg():""}<button class="sm" data-pcprint="one">พิมพ์ผังนี้ (A4 แนวนอน)</button><button class="sm" data-pcprint="all">พิมพ์ผังทั้งหมด 9 หน้า (แผน ก. 3 แขนง · แผน ข. 2 แนวทาง × 3 แขนง)</button></div>
+  <style>${PC_CSS}</style><div class="scroll" style="border:1px solid var(--line);border-radius:6px"><div style="min-width:1000px">${planChartSheets([k,t,intern])[0]}</div></div></section>`}
+async function planChartPrint(which){const k=state.planAdm&&state.planAdm!=="reg"?state.planAdm:"reg";const sv=planChartSheets(which==="all"?"all":[k,state.track,k==="pvs"&&state.pvsPath==="intern"]);
+  await printHtmlDoc(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>ผังแผนการเรียน หลักสูตร 2571</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&display=swap" rel="stylesheet"><style>${PC_CSS}@page{size:A4 landscape;margin:7mm}body{margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.pc-pg{width:283mm;height:194mm;display:flex;align-items:center;justify-content:center;break-after:page;page-break-after:always}.pc-pg:last-child{break-after:auto;page-break-after:auto}.pc-pg svg{max-width:283mm;max-height:194mm;width:auto;height:auto}</style></head><body>${sv.map(x=>`<div class="pc-pg">${x.replace('class="pc-svg"','class="pc-svg" style="width:283mm;height:194mm"')}</div>`).join("")}</body></html>`)}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pcprint]");if(!b)return;planChartPrint(b.dataset.pcprint)});
 function viewPlan(){
   if(state.planAdm&&state.planAdm!=="reg"&&ALT_CFG[state.planAdm])return viewPlanAlt(state.planAdm);
   const isPool=c=>c.fl&&c.fl.pool;const L=trackCourses(state.track).filter(c=>!isPool(c));
@@ -2794,6 +2878,7 @@ function viewPlan(){
   <div class="row" style="margin-bottom:12px">${planAdmSeg()}<span class="muted small">รวม ${sumCr(L)} หน่วยกิตทุกแขนง</span><button id="courseAdd" ${dis()}>+ เพิ่มรายวิชา</button></div>
   ${ed==="new"?`<section class="panel">${courseForm({code:"",th:"",cr:3,t:3,p:0,s:6,g:"TE",tr:[state.track],term:"Y3S1",dept:"ME",dom:""},true)}</section>`:""}
   <section class="panel"><h2>โครงสร้างหน่วยกิต (เท่ากันทุกแขนง)</h2><div class="scroll"><table><tr>${byG.map(([g])=>`<th>${GROUPS[g]}</th>`).join("")}<th>รวม</th></tr><tr>${byG.map(([,v])=>`<td class="num">${v}</td>`).join("")}<td class="num"><b>${sumCr(L)}</b></td></tr></table></div></section>
+  ${planChartPanel("reg")}
   <h2 style="margin:22px 0 4px;font-size:1.25em">ชั้นปีที่ 1–2 · ทุกแขนงเรียนร่วมกัน</h2>
   ${yearHead(["1","2"])}
   <h2 style="margin:26px 0 8px;font-size:1.25em">ชั้นปีที่ 3–4 · แยกตามแขนงวิชา</h2>
