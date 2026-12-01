@@ -848,7 +848,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 2 ธ.ค. 2569 (02:00)";
+const APP_VER="รุ่น 2 ธ.ค. 2569 (02:15)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -1750,12 +1750,12 @@ function bookSecStatus(id){
   const L=m[id]||[];return L.some(r=>r[2]==="fail")?"fail":L.some(r=>r[2]==="warn")?"warn":"pass";
 }
 function bookCountdown(){
-  const p=bookPlan(),now=Date.now(),d=new Date(p.deadline).getTime(),rv=new Date(p.review).getTime();
+  const p=bookPlan(),now=Date.now(),d=new Date(p.deadline).getTime(),rv=new Date(p.review).getTime(),cn=new Date(p.council||"").getTime();
   const f=ms=>{if(isNaN(ms))return "—";const neg=ms<0;ms=Math.abs(ms);const D=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);return (neg?"เลยกำหนด ":"")+`${D} วัน ${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`};
-  return {dl:f(d-now),rv:f(rv-now),late:d<now};
+  return {dl:f(d-now),rv:f(rv-now),cn:p.council?f(cn-now):"—",late:d<now,lateRv:rv<now,lateCn:cn<now};
 }
 let bookTimer=null;
-function startBookTimer(){clearInterval(bookTimer);bookTimer=setInterval(()=>{const a=document.getElementById("cdDl"),b=document.getElementById("cdRv");if(!a){clearInterval(bookTimer);return}const c=bookCountdown();a.textContent=c.dl;b.textContent=c.rv;a.classList.toggle("late",c.late)},1000)}
+function startBookTimer(){clearInterval(bookTimer);bookTimer=setInterval(()=>{const a=document.getElementById("cdDl"),b=document.getElementById("cdRv");if(!a&&!b){clearInterval(bookTimer);return}const c=bookCountdown(),e=document.getElementById("cdCn");if(a)a.textContent=c.dl;if(b)b.textContent=c.rv;if(e)e.textContent=c.cn;if(a)a.classList.toggle("late",c.late)},1000)}
 function viewBook(){
   const R=bookReadiness(),cnt=k=>R.filter(r=>r[2]===k).length;
   const sec=state.bookSec||"cover",fmt=bookFmt(sec),plan=bookPlan(),chk=state.bookCheck||{},cd=bookCountdown(),fov=secFmtOv(sec);
@@ -1764,11 +1764,12 @@ function viewBook(){
   setTimeout(startBookTimer,0);setTimeout(()=>{if(state.bookDirect!==sec)paginatePreview(sec);else{try{document.fonts.ready.then(dfxPages)}catch(e){dfxPages()}if(sec==="toc")computeTocPages().then(map=>{const sh=document.getElementById("bkSheet");if(!sh)return;sh.querySelectorAll("[data-tocpg]").forEach(e=>{e.textContent=map[e.dataset.tocpg]||"–"});dfxPages()})}},0);
   const css=`--bk-font:'${fmt.font}','Angsana New','TH SarabunPSK','TH Sarabun New','Sarabun',serif;--bk-body:${fmt.body}pt;--bk-table:${fmt.table}pt;--bk-line:${fmt.line};--bk-mL:${fmt.mL}in;--bk-mR:${fmt.mR}in;--bk-mT:${fmt.mT}in;--bk-mB:${fmt.mB}in;--bk-zoom:${state.bookZoom||0.8};--bk-pafter:${fmt.pAfter}pt;--bk-hbefore:${fmt.hBefore}pt;--bk-cgap:${fmt.cGap}in;--bk-tabw:${fmt.tabW||1.27}cm`;
   return `<p class="lead">เล่มหลักสูตรตามแบบฟอร์มของ มทร.กรุงเทพ แบ่งเป็น 11 ส่วน ดูหน้าตาเล่มทีละส่วน ปรับรูปแบบตัวอักษรให้ตรงแบบฟอร์ม แล้วติ๊ก "ตรวจแล้ว" จนครบทุกส่วนก่อนส่งวิพากษ์</p>
-  <section class="panel cd-box"><div class="cd-col"><span class="small muted">นับถอยหลังส่งเล่มฉบับสมบูรณ์ · ${esc(dt(plan.deadline))}</span><span class="cd-big${cd.late?" late":""}" id="cdDl">${cd.dl}</span></div>
-   <div class="cd-col"><span class="small muted">วันวิพากษ์หลักสูตร · ${esc(dt(plan.review))}</span><span class="cd-mid" id="cdRv">${cd.rv}</span></div>
+  <section class="panel cd-box">${cd.late?"":`<div class="cd-col"><span class="small muted">นับถอยหลังส่งเล่มฉบับสมบูรณ์ · ${esc(dt(plan.deadline))}</span><span class="cd-mid" id="cdDl">${cd.dl}</span></div>`}
+   <div class="cd-col"><span class="small muted">นับถอยหลังวันวิพากษ์หลักสูตร · ${esc(dt(plan.review))}</span><span class="cd-big${cd.lateRv?" late":""}" id="cdRv">${cd.rv}</span></div>
+   <div class="cd-col"><span class="small muted">นับถอยหลังเสนอสภาวิชาการ${plan.council?" · "+esc(dt(plan.council)):""}</span><span class="cd-mid${cd.lateCn?" late":""}" id="cdCn">${plan.council?cd.cn:"ยังไม่ได้ตั้งวัน"}</span></div>
    <div class="cd-col"><span class="small muted">ตรวจแล้ว</span><span class="cd-mid">${done} / ${BOOK_SECS.length} ส่วน</span><div class="bar"><i style="width:${Math.round(done/BOOK_SECS.length*100)}%"></i></div></div>
-   ${adm?`<details class="cd-edit"><summary class="small">ตั้งเวลา</summary><div class="fl"><label class="small">กำหนดส่งเล่ม <input type="datetime-local" id="bpDl" value="${esc(plan.deadline)}"></label><label class="small">วันวิพากษ์ <input type="datetime-local" id="bpRv" value="${esc(plan.review)}"></label><button class="sm primary" id="bpSave">บันทึก</button></div></details>`:""}
-   <div class="small muted" style="grid-column:1/-1">${esc(plan.note)}</div></section>
+   ${adm?`<details class="cd-edit"><summary class="small">ตั้งเวลา</summary><div class="fl"><label class="small">กำหนดส่งเล่ม <input type="datetime-local" id="bpDl" value="${esc(plan.deadline)}"></label><label class="small">วันวิพากษ์ <input type="datetime-local" id="bpRv" value="${esc(plan.review)}"></label><label class="small">วันเสนอสภาวิชาการ <input type="datetime-local" id="bpCn" value="${esc(plan.council||"")}"></label><button class="sm primary" id="bpSave">บันทึก</button></div></details>`:""}
+   ${cd.late?"":`<div class="small muted" style="grid-column:1/-1">${esc(plan.note)}</div>`}</section>
   <section class="panel"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h2 style="margin:0">ตัวอย่างเล่มรายส่วน</h2>
    <div class="row bk-tools" style="gap:6px;flex-wrap:wrap">
     <label class="ctl">ฟอนต์ <select id="bfFont" ${adm?"":"disabled"}>${BOOK_FONTS.map(([v,t])=>`<option value="${v}" ${fmt.font===v?"selected":""}>${t}</option>`).join("")}</select></label>
@@ -3189,6 +3190,7 @@ document.addEventListener("keydown",e=>{if(e.target.id!=="cloQ"||e.key!=="Enter"
 
 // ---- แถบสถานะมุมขวาบน: ฉบับของหลักสูตร + การอัปเดตล่าสุด ----
 const CHANGELOG=[
+ ["2 ธ.ค. 2569 (02:15)","แถบเล่มหลักสูตร: ซ่อนนับถอยหลังส่งเล่มเมื่อเลยกำหนด · นับถอยหลังวันวิพากษ์เป็นตัวหลัก · เพิ่มการตั้งวันเสนอสภาวิชาการและนับถอยหลัง"],
  ["2 ธ.ค. 2569 (02:00)","แผน ข. แนวทางที่ 2 ฝึกงาน: ย้าย 4-116-313 ปัญหาพิเศษจากสถานประกอบการ ไปปี 3/1 และวิชาเลือกแขนงไปปี 3/2 · แถบวิชาบังคับก่อนแสดงชื่อ 4-116-312 การฝึกงานฯ"],
  ["2 ธ.ค. 2569 (01:45)","ก1 แหล่งที่มา: ผูกเอกสารอ้างอิง 9 ฉบับ (แผนยุทธศาสตร์ คุณลักษณะบัณฑิต เว็บไซต์มหาวิทยาลัย วิสัยทัศน์คณะ แผนฯ 13 ประกาศ อว. 2566/2569 สมุดปกขาว 9 มทร. IEA GAPC) และข้อกำหนดการรับรองปริญญาของสภาวิศวกร กดเปิดได้ · เพิ่มหมวดนโยบายในแถบ จ1"],
  ["2 ธ.ค. 2569 (01:30)","ช่องหลักฐาน (หาได้จาก / วิธีเตรียม) กดดูได้: เว็บไซต์ → เปิดเว็บ · เมนูแพลตฟอร์ม (ก1, ฉ1 …) → ไปที่แถบ · ชื่อหรือเลขที่เอกสารใน จ1 → เปิดไฟล์เอกสาร (ยังไม่มีไฟล์ → ไปที่การ์ดเอกสารใน จ1)"],
@@ -4947,7 +4949,7 @@ document.addEventListener("click",async e=>{
   else if(b.id==="bfSecAll"){const s=state.bookSec,f=bookFmtAll(),cur=bookFmt(s);await saveFmtAll({...cur,cGap:f.cGap,sec:{}},"รูปแบบเล่ม")}
   else if(b.id==="bfSecClear"){const f=bookFmtAll();delete f.sec[state.bookSec];await saveFmtAll(f)}
   else if(b.dataset&&b.dataset.bksub){state.bookSubOpen=b.dataset.bksub;const de=document.querySelector(`[data-subed="${b.dataset.bksub}"]`);if(de){de.open=true;de.scrollIntoView({behavior:"smooth",block:"center"});const ta=de.querySelector("textarea");if(ta)ta.focus({preventScroll:true});return}const el=document.querySelector(`#bkPages [data-sub="${b.dataset.bksub}"]`);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});else{state.bookEditing=state.bookSec;state.bookDirect=null;state.bookSubOpen=b.dataset.bksub;render();const f=document.getElementById("bkEditForm");if(f)f.scrollIntoView({behavior:"smooth"})}}
-  else if(b.id==="bpSave"){const dl=document.getElementById("bpDl").value,rv=document.getElementById("bpRv").value;if(!dl||!rv)return;await saveBookDoc("program/bookplan","bookPlan",{...bookPlan(),deadline:dl,review:rv},"กำหนดส่งเล่ม")}
+  else if(b.id==="bpSave"){const dl=document.getElementById("bpDl").value,rv=document.getElementById("bpRv").value,cn=(document.getElementById("bpCn")||{}).value||"";if(!dl||!rv)return;await saveBookDoc("program/bookplan","bookPlan",{...bookPlan(),deadline:dl,review:rv,council:cn},"กำหนดส่งเล่ม")}
   else if(b.id==="aiSuggest"){const c=COURSES.find(x=>x.code===state.cloCourse);const items=readCloForm()||[];const prompt=aiPrompt(c,items);state.cloDraft={code:c.code,items,dirty:true};state.ai={code:c.code,status:"loading",prompt};render();
     if(typeof window.__aiSuggest==="function"){try{const txt=await window.__aiSuggest(prompt);state.ai={code:c.code,status:"done",prompt,res:parseAi(txt)}}catch(x){state.ai={code:c.code,status:"manual",prompt,err:"เรียก AI อัตโนมัติไม่สำเร็จ ("+((x&&x.message)||x)+") ใช้วิธีคัดลอกคำสั่งแทนได้"}}}
     else state.ai={code:c.code,status:"manual",prompt};render()}
@@ -5205,7 +5207,7 @@ const withTO=(p,ms,st)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(
   db.doc("program/bookfmt").onSnapshot(s=>{const d=s.exists&&s.data();state.bookFmt=d?{font:d.font,body:d.body,table:d.table,line:d.line,mL:d.mL,mR:d.mR,mT:d.mT,mB:d.mB,pAfter:d.pAfter,hBefore:d.hBefore,cGap:d.cGap,sec:d.sec||{}}:null;softRender()},err);
   db.doc("program/aunqalinks").onSnapshot(s=>{const d=s.exists&&s.data();if(d)state.aunLinks={lib:d.lib||[],book:d.book||{}};softRender()},err);
   [1,2,3,4,5,6,7,8].forEach(n=>db.doc("program/aunqa"+n).onSnapshot(s=>{const d=s.exists&&s.data();if(d){state.aun=state.aun||{};state.aun[n]={s:d.s||{}}}softRender()},err));
-  db.doc("program/bookplan").onSnapshot(s=>{const d=s.exists&&s.data();state.bookPlan=d?{deadline:d.deadline,review:d.review,note:d.note}:null;softRender()},err);
+  db.doc("program/bookplan").onSnapshot(s=>{const d=s.exists&&s.data();state.bookPlan=d?{deadline:d.deadline,review:d.review,council:d.council||"",note:d.note}:null;softRender()},err);
   db.doc("program/bookcheck").onSnapshot(s=>{const d=s.exists&&s.data();const m={...(d||{})};delete m.updatedAt;state.bookCheck=m;softRender()},err);
   db.doc("program/regs").onSnapshot(s=>{const d=s.exists&&s.data();state.regs={items:(d&&d.items)||[],notes:(d&&d.notes)||{}};const ae=document.activeElement;if(ae&&ae.dataset&&ae.dataset.regnote!==undefined)return;softRender()},err);
   db.doc("program/transition").onSnapshot(s=>{const d=s.exists&&s.data();if(d){const sel=state.tx&&state.tx.sel;state.tx={...d,sel};delete state.tx.updatedAt}softRender()},err);
