@@ -848,7 +848,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 2 ธ.ค. 2569 (01:45)";
+const APP_VER="รุ่น 2 ธ.ค. 2569 (02:00)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -2457,7 +2457,7 @@ function cloTodoPanel(all,gs){
   </section>`}
 // ---- วิชาบังคับก่อน: ข้อความแสดงผล และตรวจลำดับในแผนปกติ 4 ปี ----
 const termOrd=t=>{const m=String(t||"").match(/^Y(\d)(S1|S2|SS)$/);return m?+m[1]*3+({S1:0,S2:1,SS:2})[m[2]]:99};
-const cNm=code=>{const x=COURSES.find(y=>y.code===code);return x?x.th:""};
+const cNm=code=>{const x=COURSES.find(y=>y.code===code)||ALT_EXP.find(y=>y.code===code);return x?x.th:""};
 const preNext=code=>Object.entries(PREREQ).filter(([,v])=>v.p.includes(code)).map(([k])=>k).filter((k,i,a)=>a.indexOf(k)===i&&COURSES.some(c=>c.code===k));
 function prereqOrderIssues(){const out=[];Object.keys(TRACKS).forEach(tk=>{const L=COURSES.filter(c=>inTrack(c,tk));const at={};L.forEach(c=>at[c.code]=c.term);
   Object.entries(PREREQ).forEach(([c,v])=>{if(!at[c])return;v.p.forEach(p=>{if(!at[p])return;const bad=v.co?termOrd(at[p])>termOrd(at[c]):termOrd(at[p])>=termOrd(at[c]);
@@ -3189,6 +3189,7 @@ document.addEventListener("keydown",e=>{if(e.target.id!=="cloQ"||e.key!=="Enter"
 
 // ---- แถบสถานะมุมขวาบน: ฉบับของหลักสูตร + การอัปเดตล่าสุด ----
 const CHANGELOG=[
+ ["2 ธ.ค. 2569 (02:00)","แผน ข. แนวทางที่ 2 ฝึกงาน: ย้าย 4-116-313 ปัญหาพิเศษจากสถานประกอบการ ไปปี 3/1 และวิชาเลือกแขนงไปปี 3/2 · แถบวิชาบังคับก่อนแสดงชื่อ 4-116-312 การฝึกงานฯ"],
  ["2 ธ.ค. 2569 (01:45)","ก1 แหล่งที่มา: ผูกเอกสารอ้างอิง 9 ฉบับ (แผนยุทธศาสตร์ คุณลักษณะบัณฑิต เว็บไซต์มหาวิทยาลัย วิสัยทัศน์คณะ แผนฯ 13 ประกาศ อว. 2566/2569 สมุดปกขาว 9 มทร. IEA GAPC) และข้อกำหนดการรับรองปริญญาของสภาวิศวกร กดเปิดได้ · เพิ่มหมวดนโยบายในแถบ จ1"],
  ["2 ธ.ค. 2569 (01:30)","ช่องหลักฐาน (หาได้จาก / วิธีเตรียม) กดดูได้: เว็บไซต์ → เปิดเว็บ · เมนูแพลตฟอร์ม (ก1, ฉ1 …) → ไปที่แถบ · ชื่อหรือเลขที่เอกสารใน จ1 → เปิดไฟล์เอกสาร (ยังไม่มีไฟล์ → ไปที่การ์ดเอกสารใน จ1)"],
  ["2 ธ.ค. 2569 (01:15)","ก1: ขีดเส้นใต้เลขที่หนังสือ อว 0650.06/วช.040, วช.041 และวันที่ ให้กดเปิดเอกสารได้"],
@@ -3390,7 +3391,7 @@ function altTransfer(k){const cfg=ALT_CFG[k],no=new Set([...(cfg.noTr||[]),...(c
 function altSchedule(k,t,opt={}){const cfg=ALT_CFG[k],tr=new Set(altTransfer(k));const SQ=k==="pvs"?[...ALT_SEQ,...ALT_SEQ_PVS]:ALT_SEQ;
   let L=trackCourses(t).filter(c=>altReal(c)&&!tr.has(c.code));
   // แผน ข. แนวทางที่ 2 แผนฝึกงาน: ใช้ 4-116-312 การฝึกงาน (ภาคฤดูร้อนชั้นปีที่ 2) + 4-116-313 ปัญหาพิเศษจากสถานประกอบการ แทนสหกิจศึกษา
-  const FX=opt.intern?{"4-116-312":5}:{};if(opt.intern)L=[...L.filter(c=>!(c.fl&&c.fl.coop)),...ALT_EXP.map(c=>({...c,fl:{...c.fl}}))];
+  /* ฝึกงานฤดูร้อนปี 2 · ปัญหาพิเศษปี 3/1 · วิชาเลือกแขนงปี 3/2 */const FX=opt.intern?{"4-116-312":5,"4-116-313":6,"TE-1":7}:{};if(opt.intern)L=[...L.filter(c=>!(c.fl&&c.fl.coop)),...ALT_EXP.map(c=>({...c,fl:{...c.fl}}))];
   const hiOf=code=>{let h=Infinity;Object.entries(FX).forEach(([f,ix])=>{const q=PREREQ[f];if(q&&q.p.includes(code))h=Math.min(h,ix-(q.co?0:1))});return h};
   const coop=L.filter(c=>c.fl&&c.fl.coop);
   const flex=c=>c.g==="GE"||c.g==="FREE";const dep={};const SEQ=[...SQ,...Object.entries(PREREQ).flatMap(([q,v])=>v.co?[]:v.p.map(p=>[p,q]))];const depth=x=>{if(dep[x]!=null)return dep[x];dep[x]=0;let d=0;SEQ.forEach(([p,q])=>{if(p===x)d=Math.max(d,1+depth(q))});return dep[x]=d};
@@ -3413,9 +3414,9 @@ function altSchedule(k,t,opt={}){const cfg=ALT_CFG[k],tr=new Set(altTransfer(k))
     load[i]=(load[i]||0)+c.cr;at[c.code]=i});};
   place(coop.length?cfg.years*3-2:9999);if(coop.length&&Math.max(-1,...Object.values(at))>coopIdx)place(9999);
   // เกลี่ยหน่วยกิต (เฉพาะแผน ข. เทียบโอน ปวส.): จัดซ้ำด้วยเพดานเท่าค่าเฉลี่ยของจำนวนภาคที่ใช้จริง (ไม่ทำให้แผนยาวขึ้น)
-  if(k==="pvs"){const ci0=coopIdx,last0=Math.max(-1,...Object.values(at)),nReg=[...Array(last0+1).keys()].filter(i=>!isSS(i)&&i!==ci0&&(load[i]||0)>0).length;
+  if(k==="pvs"){place(coopIdx,cfg.cap);const ci0=coopIdx,last0=Math.max(-1,...Object.values(at)),nReg=[...Array(last0+1).keys()].filter(i=>!isSS(i)&&i!==ci0&&(load[i]||0)>0).length;
    const avg=Math.ceil(sumCr(rest)/Math.max(1,nReg));let best=null;
-   for(let tg=avg;tg<=cfg.cap&&!best;tg++){place(ci0,tg);const last=Math.max(-1,...Object.values(at));if(last<=last0&&Object.keys(at).length===rest.length)best=tg}
+   for(let tg=avg;tg<=cfg.cap&&!best;tg++){place(ci0,tg);const last=Math.max(-1,...Object.values(at));if(last<=last0&&Object.keys(at).length===rest.length+Object.keys(FX).length)best=tg}
    if(!best)place(ci0)}
   if(coop.length){const last=Math.max(-1,...Object.values(at));let i=coopIdx<9999?coopIdx:last+1;if(last>=i){i=last+1}while(isSS(i))i++;coop.forEach(c=>{at[c.code]=i;load[i]=(load[i]||0)+c.cr})}
   const n=Math.max(-1,...Object.values(at))+1,slots=[];
