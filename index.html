@@ -848,7 +848,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 2 ธ.ค. 2569 (10:45)";
+const APP_VER="รุ่น 2 ธ.ค. 2569 (12:00)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -2761,7 +2761,7 @@ function readCloForm(){
   return [...f.querySelectorAll(".clo-row")].map(r=>{const i=r.dataset.i;return {t:r.querySelector("[name=t]").value.trim(),bloom:r.querySelector("[name=bl]").value,lv:r.querySelector("[name=lv]").value,as:r.querySelector("[name=as]").value.trim(),subs:[...r.querySelectorAll(`input[name=cs${i}]:checked`)].map(x=>x.value)}});
 }
 
-const PLAN_ADM=[["reg","แผน ก. ปกติ 4 ปี (ม.6 / ปวช.)"],["pvs","แผน ข. เทียบโอน ปวส. (ภาคปกติ)"],["sec","แผน ค. ปริญญาตรีใบที่ 2 (ภาคสมทบ)"]];
+const PLAN_ADM=[["reg","แผน ก. ปกติ 4 ปี (ม.6 / ปวช.)"],["pvs","แผน ข. เทียบโอน ปวส. (ภาคปกติ)"],["pvsE","แผน ค. เทียบโอน ปวส. (ภาคสมทบ)"],["sec","แผน ค. ปริญญาตรีใบที่ 2 (ภาคสมทบ · รายบุคคล)"]];
 function planAdmSeg(){const a=state.planAdm||"reg";return `<div class="seg" role="group" aria-label="เลือกแผนการรับ">${PLAN_ADM.map(([k,v])=>`<button data-planadm="${k}" aria-pressed="${a===k}">${v}</button>`).join("")}</div>`}
 function planRowsHtml(rows,lv){return `<div class="scroll"><table><tr><th>รหัส</th><th>รายวิชา</th><th>นก. (ท-ป-ศ)</th><th>กลุ่ม</th>${lv?PLOS.map(p=>`<th class="c">PLO${p.n}</th>`).join(""):""}</tr>
   ${rows.map(c=>`<tr><td class="mono">${c.g==="FREE"||c.g==="TE"?"x-xxx-xxx":esc(c.code)}</td><td>${esc(c.th)}${c.g==="TR"?' <span class="tag">วิชาของแขนง</span>':""}${c.g==="TE"?' <span class="tag">วิชาชีพเลือก</span>':""}${prereqBar(c.code)}</td><td class="mono">${c.fl&&c.fl.nc?`(${c.t})`:c.cr}(${c.t}-${c.p}-${c.s})</td><td class="small muted">${GROUPS[c.g]}</td>${lv?lv(c):""}</tr>`).join("")}</table></div>`}
@@ -2769,14 +2769,14 @@ function planSemCheck(){const bad=[];Object.keys(TRACKS).forEach(t=>["pvs","sec"
 function planSemNote(){const b=planSemCheck();const n=COURSES.filter(c=>c.dept==="ME"&&!(c.fl&&c.fl.pool)&&!/SS$/.test(c.term)).filter((c,i,s)=>s.findIndex(x=>x.code===c.code)===i);
   return b.length?`<div class="note" style="border-color:#b42318">รายวิชาที่สาขาเปิดแต่อยู่คนละภาคการศึกษาระหว่างแผนการรับ ${b.length} รายการ: ${b.slice(0,8).map(x=>esc(x[2]+" ("+ALT_CFG[x[0]].t+" "+TRACKS[x[1]]+" "+x[3]+")")).join(" · ")}</div>`
    :`<div class="note">รายวิชาที่สาขาเปิด ${n.length} วิชา (ภาค 1: ${n.filter(c=>c.term.endsWith("1")).length} · ภาค 2: ${n.filter(c=>c.term.endsWith("2")).length}) อยู่ภาคการศึกษาเดียวกันทั้ง 3 แผนการรับ จึงเปิดสอนครั้งเดียวรองรับนักศึกษาทุกแผน (ภาคสมทบเปิดกลุ่มเรียนนอกเวลาราชการในภาคเดียวกัน)</div>`}
-function viewPlanAlt(k){const cfg=ALT_CFG[k],tk=k==="sec"?"ME":state.track,intern=k==="pvs"&&state.pvsPath==="intern",S=altSchedule(k,tk,{intern}),tr=S.tr,rest=S.slots.flatMap(x=>x.cs);
+function viewPlanAlt(k){const cfg=ALT_CFG[k],eve=k==="pvsE",tk=k==="sec"||eve?"ME":state.track,intern=eve||k==="pvs"&&state.pvsPath==="intern",S=altSchedule(k,tk,{intern}),tr=S.tr,rest=S.slots.flatMap(x=>x.cs);
   const yrs=[...new Set(S.slots.map(x=>Math.floor(x.i/3)+1))];const trackStart=S.slots.find(x=>x.cs.some(c=>c.g==="TR"));
   return flowBar("plan")+`<p class="lead">${esc(cfg.t)} · แผนรายภาคสร้างจากแผนปกติ โดยตัดรายวิชาที่เทียบโอนออกและจัดรายวิชาที่เหลือตามลำดับวิชาบังคับก่อน ภาคฤดูร้อนจัดเฉพาะวิชาเลือกที่สาขาเปิด (มหาวิทยาลัยไม่เปิดวิชาศึกษาทั่วไปภาคฤดูร้อน) ภาคการศึกษาปกติไม่เกิน ${cfg.cap} หน่วยกิต ภาคฤดูร้อนไม่เกิน ${cfg.capSS} หน่วยกิต</p>
   <div class="row" style="margin-bottom:12px">${planAdmSeg()}</div>${k==="pvs"?`<div class="row" style="margin-bottom:12px"><span class="muted small">แนวทางประสบการณ์วิชาชีพ</span><div class="seg" role="group" aria-label="เลือกแนวทางประสบการณ์วิชาชีพ">${[["coop","แนวทางที่ 1 สหกิจศึกษา (ปี 4 ภาค 1)"],["intern","แนวทางที่ 2 ฝึกงาน (ฤดูร้อนปี 2)"]].map(([v,t])=>`<button data-pvspath="${v}" aria-pressed="${(state.pvsPath||"coop")===v}">${t}</button>`).join("")}</div></div>`:""}
-  <div class="row" style="margin-bottom:12px">${k==="sec"?`<span class="tag">แขนงวิชา${esc(TRACKS.ME)} เท่านั้น</span><span class="muted small">วิชาเลือกแขนงเลือกได้จากคลังของทุกแขนง ·</span>`:trackSeg()}<span class="muted small">เทียบโอน ${sumCr(tr)} · เรียนในหลักสูตร ${sumCr(rest)} หน่วยกิต · ${S.years} ปีการศึกษา${k==="pvs"?" · เผื่อหน่วยกิตไว้ภาคละ "+altSpare(k).join("–")+" นก. สำหรับรายวิชาที่เทียบโอนไม่ได้":""}${trackStart?" · เริ่มวิชาของแขนง "+esc(trackStart.name):""}</span><button class="sm" data-gohash="#book/review">แก้รายวิชาที่เทียบโอน (ค4)</button></div>
-  ${k==="pvs"?planChartPanel("pvs"):""}
+  <div class="row" style="margin-bottom:12px">${k==="sec"||eve?`<span class="tag">แขนงวิชา${esc(TRACKS.ME)} เท่านั้น</span>${eve?'<span class="tag">แผนฝึกงาน (ฝึกงานภาคฤดูร้อนปีที่ 2)</span>':""}<span class="muted small">วิชาเลือกแขนงเลือกได้จากคลังของทุกแขนง ·</span>`:trackSeg()}<span class="muted small">เทียบโอน ${sumCr(tr)} · เรียนในหลักสูตร ${sumCr(rest)} หน่วยกิต · ${S.years} ปีการศึกษา${k==="pvs"||eve?" · เผื่อหน่วยกิตไว้ภาคละ "+altSpare(k).join("–")+" นก. สำหรับรายวิชาที่เทียบโอนไม่ได้":""}${trackStart?" · เริ่มวิชาของแขนง "+esc(trackStart.name):""}</span><button class="sm" data-gohash="#book/review">แก้รายวิชาที่เทียบโอน (ค4)</button></div>
+  ${k==="pvs"||eve?planChartPanel(k):""}${k==="sec"||eve?`<div class="note"><b>รูปแบบการเรียนภาคสมทบ</b> ${autoLink(SMB_FT)}<br>${SEC_MODE.map(esc).join("<br>")}</div><div class="note"><b>เทียบโอนการฝึกงานจากประสบการณ์ทำงาน</b> ${esc(SMB_EXP)}</div>`:""}${k==="sec"?`<div class="note"><b>ผู้สำเร็จปริญญาตรีใบที่ 2 เรียนร่วมกับแผน ค. ภาคสมทบ และจัดแผนการเรียนรายบุคคล</b> คณะกรรมการหลักสูตรพิจารณาเทียบโอนเป็นรายบุคคลตามรายวิชาที่ผู้สมัครเรียนมาแล้ว แล้วจัดรายวิชาที่เหลือลงในภาคการศึกษาเดียวกับแผน ค. เทียบโอน ปวส. (ภาคสมทบ) แผนด้านล่างเป็นตัวอย่างกรณีเทียบโอนได้ครบตามแนวทาง</div>`:""}
   <section class="panel"><h2>รายวิชาที่เทียบโอนได้ <span class="muted small num">· ${sumCr(tr)} หน่วยกิต</span></h2>${tr.length?planRowsHtml(tr):'<p class="muted small">ยังไม่ได้กำหนดรายวิชาที่เทียบโอน</p>'}</section>
-  ${k==="pvs"?pvsMapPanel():""}
+  ${k==="pvs"||eve?pvsMapPanel():""}
   ${planSemNote()}
   ${yrs.map(y=>{const sl=S.slots.filter(x=>Math.floor(x.i/3)+1===y);return `<h2 style="margin:18px 0 6px">ชั้นปีที่ ${y} <span class="muted small num">· ${sumCr(sl.flatMap(x=>x.cs))} หน่วยกิต</span></h2>`+sl.map(x=>`<section class="panel"><h2>${esc(x.name)} <span class="muted small num">· ${sumCr(x.cs,c=>!(c.fl&&c.fl.nc))} หน่วยกิต</span></h2>${planRowsHtml(x.cs)}</section>`).join("")}).join("")}
   <div class="note">แผนนี้เป็นแผนเดียวกับที่ใส่ในเล่ม มคอ.2 หมวด 3 ข้อ 3.3 ${k==="pvs"?"(แผน ข.)":"(แผน ค.)"} ผู้ที่เทียบโอนได้ไม่ครบให้ลงเรียนรายวิชาที่ขาดเพิ่มตามแผนปกติ${(cfg.noTr||[]).length?" · "+cfg.noTr.join(", ")+" "+ALT_NOTE.noTr:""}${(cfg.engOnly||[]).length?" · ผู้จบ วศ.บ. เทียบโอน "+cfg.engOnly.join(", ")+" เพิ่มได้":""}${(cfg.accOnly||[]).length?" · "+cfg.accOnly.join(", ")+" (วิชาพื้นฐานที่สภาวิศวกรใช้สอบ) "+ALT_NOTE.accOnly+" แผนนี้แสดงกรณีเทียบโอนได้":""}</div>`}
@@ -2784,6 +2784,8 @@ function viewPlanAlt(k){const cfg=ALT_CFG[k],tk=k==="sec"?"ME":state.track,inter
 const PC_COL={GE:"#3d3d3d",MS:"#2f5fd0",EB:"#2b8a3e",CORE:"#c99400",TR:"#c2185b",TE:"#e8590c",EXP:"#c92a2a",FREE:"#6741d9"};
 const PC_SEM=["ภาคการศึกษาที่ 1","ภาคการศึกษาที่ 2","ภาคฤดูร้อน"];
 function planChartData(k,t,intern){const tn=TRACKS[t];
+  if(k==="pvsE"){const S=altSchedule("pvsE","ME");
+    return {title:"แผนการเรียน ค. หลักสูตรเทียบโอน ปวส. (ภาคสมทบ เต็มเวลา นอกเวลาราชการ) · แผนฝึกงาน",note:"* ผู้มีเอกสารแสดงประสบการณ์ทำงานไม่น้อยกว่า 2 ปี เทียบโอนรายวิชา 4-116-312 การฝึกงานทางวิศวกรรมเครื่องกล ได้ (ไม่ต้องฝึกงานภาคฤดูร้อนปีที่ 2) · ภาคทฤษฎีเรียนออนไลน์นอกเวลาราชการ ปฏิบัติการและสอบที่มหาวิทยาลัย",mark:{"4-116-312":"*"},track:TRACKS.ME,cols:S.slots.filter(x=>x.cs.length).map(x=>({y:Math.floor(x.i/3)+1,s:x.i%3,cs:x.cs})),tr:S.tr,years:S.years}}
   if(k==="pvs"){const S=altSchedule("pvs",t,{intern});
     const cols=S.slots.filter(x=>x.cs.length).map(x=>({y:Math.floor(x.i/3)+1,s:x.i%3,cs:x.cs}));
     return {title:`แผนการเรียน ข. หลักสูตรเทียบโอน ปวส. (ภาคปกติ) · ${intern?"แนวทางที่ 2 ฝึกงาน (ภาคฤดูร้อนปีที่ 2)":"แนวทางที่ 1 สหกิจศึกษา (ปีที่ 4 ภาค 1)"}`,track:tn,cols,tr:S.tr,years:S.years}}
@@ -2804,11 +2806,11 @@ function planChartSvg(D){
       occ[j][r]=c.code;pos[c.code]={j,r};if(lab){occ[j][r+1]=lab.code;pos[lab.code]={j,r:r+1}}})});
   const nR=Math.max(1,...occ.map(o=>o.length));
   const trBoxH=46,trGap=6,trH=D.tr.length?D.tr.length*(trBoxH+trGap)+40:0;
-  const bodyH=Math.max(nR*rowH,trH);const credY=top+bodyH+16,legY=credY+40,leg2=legY+56,H=leg2+56;
+  const bodyH=Math.max(nR*rowH,trH);const credY=top+bodyH+16,legY=credY+40,leg2=legY+56,H=leg2+(D.note?80:56);
   const X0=j=>padL+j*colW,cy=r=>top+r*rowH+boxH/2,Y0=r=>top+r*rowH;
   const nm=c=>c.g==="FREE"?"วิชาเลือกเสรี"+(String(c.code).match(/\d+$/)?" "+String(c.code).match(/\d+$/)[0]:""):c.th;
   const cd=c=>c.fl&&c.fl.slot||/^(GE|FREE|TE)-/.test(c.code)?"x-xxx-xxx":c.code;
-  const box=(c,x,y,w,h)=>{const col=PC_COL[c.g]||"#555";return `<foreignObject x="${x}" y="${y}" width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" class="pc-b" style="border-color:${col};height:${h}px"><div class="pc-h" style="border-color:${col}"><span>${esc(cd(c))}</span><span>${c.cr} (${c.t}-${c.p}-${c.s})</span></div><div class="pc-n"${nm(c).length>40?' style="font-size:8.6px;line-height:1.08"':""}>${esc(nm(c))}</div></div></foreignObject>`};
+  const box=(c,x,y,w,h)=>{const col=PC_COL[c.g]||"#555";return `<foreignObject x="${x}" y="${y}" width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" class="pc-b" style="border-color:${col};height:${h}px"><div class="pc-h" style="border-color:${col}"><span>${esc(cd(c))}${D.mark&&D.mark[c.code]?" "+D.mark[c.code]:""}</span><span>${c.cr} (${c.t}-${c.p}-${c.s})</span></div><div class="pc-n"${nm(c).length>40?' style="font-size:8.6px;line-height:1.08"':""}>${esc(nm(c))}</div></div></foreignObject>`};
   let s="";
   // หัวปี/ภาค
   const yrs=[...new Set(D.cols.map(c=>c.y))];
@@ -2843,6 +2845,7 @@ function planChartSvg(D){
   s+=`<rect x="${lx}" y="${leg2}" width="190" height="44" class="pc-lg" style="stroke:#222;stroke-width:1.6"/><text x="${lx+95}" y="${leg2+20}" class="pc-sem" text-anchor="middle">รวม ${tot} หน่วยกิต</text><text x="${lx+95}" y="${leg2+37}" class="pc-small" text-anchor="middle">${D.tr.length?`เรียน ${sumCr(all)} + เทียบโอน ${sumCr(D.tr)}`:"ตลอดหลักสูตร"}</text>
    <path d="M${lx+230} ${leg2+14} H${lx+272}" class="pc-ar" marker-end="url(#pcA)"/><text x="${lx+280}" y="${leg2+18}" class="pc-small">วิชาบังคับก่อน</text>
    <path d="M${lx+230} ${leg2+34} H${lx+272}" class="pc-co"/><text x="${lx+280}" y="${leg2+38}" class="pc-small">วิชาเรียนร่วม</text>`;
+  if(D.note)s+=`<text x="${padL}" y="${leg2+68}" class="pc-small">${esc(D.note)}</text>`;
   const head=`<text x="${W/2}" y="28" class="pc-t1" text-anchor="middle">${esc(D.title)}</text><text x="${W/2}" y="54" class="pc-t2" text-anchor="middle">หลักสูตรวิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมเครื่องกล (หลักสูตรปรับปรุง พ.ศ. 2571) · แขนง${esc(D.track)}</text>`;
   return `<svg class="pc-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(D.title+" แขนง"+D.track)}"><defs><marker id="pcA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#222"/></marker></defs>${head}${s}</svg>`}
 const PC_CSS=`.pc-svg{width:100%;height:auto;display:block;background:#fff;font-family:Sarabun,"IBM Plex Sans Thai",sans-serif;color:#111}
@@ -2853,14 +2856,14 @@ const PC_CSS=`.pc-svg{width:100%;height:auto;display:block;background:#fff;font-
 .pc-h{display:flex;justify-content:space-between;border-bottom:1px solid;padding:0 4px;font-size:9.5px;line-height:14px;white-space:nowrap}.pc-h span:first-child{font-weight:600}
 .pc-n{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;line-height:1.15;padding:1px 4px}`;
 function planChartSheets(which){const T=Object.keys(TRACKS);const L=[];
-  if(which==="all"){T.forEach(t=>L.push(["reg",t,false]));T.forEach(t=>L.push(["pvs",t,false]));T.forEach(t=>L.push(["pvs",t,true]))}
+  if(which==="all"){T.forEach(t=>L.push(["reg",t,false]));T.forEach(t=>L.push(["pvs",t,false]));T.forEach(t=>L.push(["pvs",t,true]));L.push(["pvsE","ME",true])}
   else L.push(which);return L.map(([k,t,i])=>planChartSvg(planChartData(k,t,i)))}
 function planChartPanel(k){const t=state.track,intern=k==="pvs"&&state.pvsPath==="intern";
   return `<section class="panel"><h2>ผังแผนการเรียน <span class="muted small">· รูปแบบเดียวกับแผนการเรียนหลักสูตร 2566 สำหรับแจกนักศึกษา</span></h2>
   <p class="small muted">กล่องรายวิชาเรียงตามภาคการศึกษา สีกรอบตามหมวดวิชา ลูกศรคือวิชาบังคับก่อน เส้นประคือวิชาเรียนร่วม ผังสร้างจากแผนการเรียนในหน้านี้โดยอัตโนมัติ เปลี่ยนแขนงหรือแนวทางที่ปุ่มด้านบน</p>
-  <div class="row" style="margin-bottom:8px">${k==="reg"?trackSeg():""}<button class="sm" data-pcprint="one">พิมพ์ผังนี้ (A4 แนวนอน)</button><button class="sm" data-pcprint="all">พิมพ์ผังทั้งหมด 9 หน้า (แผน ก. 3 แขนง · แผน ข. 2 แนวทาง × 3 แขนง)</button></div>
+  <div class="row" style="margin-bottom:8px">${k==="reg"?trackSeg():""}<button class="sm" data-pcprint="one">พิมพ์ผังนี้ (A4 แนวนอน)</button><button class="sm" data-pcprint="all">พิมพ์ผังทั้งหมด 10 หน้า (แผน ก. 3 แขนง · แผน ข. 2 แนวทาง × 3 แขนง · แผน ค. เทียบโอน ปวส. ภาคสมทบ)</button></div>
   <style>${PC_CSS}</style><div class="scroll" style="border:1px solid var(--line);border-radius:6px"><div style="min-width:1000px">${planChartSheets([k,t,intern])[0]}</div></div></section>`}
-async function planChartPrint(which){const k=state.planAdm&&state.planAdm!=="reg"?state.planAdm:"reg";const sv=planChartSheets(which==="all"?"all":[k,state.track,k==="pvs"&&state.pvsPath==="intern"]);
+async function planChartPrint(which){const k=["pvs","pvsE"].includes(state.planAdm)?state.planAdm:"reg";const sv=planChartSheets(which==="all"?"all":[k,state.track,k==="pvs"&&state.pvsPath==="intern"]);
   await printHtmlDoc(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>ผังแผนการเรียน หลักสูตร 2571</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&display=swap" rel="stylesheet"><style>${PC_CSS}@page{size:A4 landscape;margin:7mm}body{margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.pc-pg{width:283mm;height:194mm;display:flex;align-items:center;justify-content:center;break-after:page;page-break-after:always}.pc-pg:last-child{break-after:auto;page-break-after:auto}.pc-pg svg{max-width:283mm;max-height:194mm;width:auto;height:auto}</style></head><body>${sv.map(x=>`<div class="pc-pg">${x.replace('class="pc-svg"','class="pc-svg" style="width:283mm;height:194mm"')}</div>`).join("")}</body></html>`)}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pcprint]");if(!b)return;planChartPrint(b.dataset.pcprint)});
 function viewPlan(){
@@ -3439,10 +3442,16 @@ const ALT_CFG={pvs:{t:"แผนเทียบโอน ปวส. (ภาค�
   // 1 ธ.ค. 2569 (22:15): 4-122-201 เป็นองค์ความรู้บังคับของสภาวิศวกร (2.1 Mechanical Engineering Process) ให้เรียนในหลักสูตร · 4-110-101 เทียบโอนโดยการทดสอบตามระเบียบมหาวิทยาลัย
   noTrK:["4-122-201"],testTr:["4-110-101"]},
   sec:{t:"แผนปริญญาตรีใบที่ 2 (ภาคสมทบ)",cap:10,capSS:6,yoff:3,years:3,defG:["GE","FREE","MS","EB"],engOnly:["4-116-307"],accOnly:COE_EXAM_BASIC}};
+// 2 ธ.ค. 2569: แผน ค. เทียบโอน ปวส. (ภาคสมทบ) — ใช้รายวิชาเทียบโอนชุดเดียวกับแผน ข. · แขนงวิศวกรรมเครื่องกล · แผนฝึกงาน · เพดานตามแผนเทียบโอนสมทบหลักสูตร 2566 (ภาคปกติ ≤19 · ฤดูร้อน ≤6)
+ALT_CFG.pvsE={...ALT_CFG.pvs,t:"แผนเทียบโอน ปวส. (ภาคสมทบ)",cap:19,capSS:6,base:"pvs",eve:true};
 const ALT_NOTE={noTr:"เป็นรายวิชาพื้นฐานทางวิศวกรรมที่สภาวิศวกรใช้สอบความรู้ ผู้เข้าศึกษาด้วยวุฒิ ปวส. เทียบโอนไม่ได้",noTrK:"เป็นองค์ความรู้บังคับของสภาวิศวกร (หมวด 2.1 Mechanical Engineering Process) ผู้เข้าศึกษาด้วยวุฒิ ปวส. ต้องลงเรียนในหลักสูตร",testTr:"เทียบโอนโดยการทดสอบตามระเบียบมหาวิทยาลัยเทคโนโลยีราชมงคลกรุงเทพ ว่าด้วยการเทียบโอนผลการเรียน (การเทียบโอนความรู้และประสบการณ์)",accOnly:"เทียบโอนได้เฉพาะผู้สำเร็จปริญญาตรีจากหลักสูตรที่สภาวิศวกรรับรอง",engOnly:"ผู้สำเร็จ วศ.บ. เทียบโอนได้"};
 // ภาคสมทบ (ปริญญาตรีใบที่ 2): รูปแบบการจัดการเรียนการสอนแบบผสมผสาน · เทียบเคียง TNI ภาคพิเศษ, MUT แผนเสาร์-อาทิตย์, มสธ. (Flag ผู้จบปริญญาตรี) · สภาวิศวกร ข้อบังคับรับรองปริญญา ข้อ 8(2) 11 13
 const SEC_MODE=["(1) รายวิชาภาคทฤษฎีจัดการเรียนการสอนแบบออนไลน์ผ่านระบบจัดการเรียนรู้ (LMS) ของมหาวิทยาลัย เป็นการสอนสดตามตารางเรียนนอกเวลาราชการ และบันทึกการสอนให้ผู้เรียนทบทวนย้อนหลังได้","(2) รายวิชาที่มีชั่วโมงปฏิบัติ รายวิชาการประลอง และการฝึกปฏิบัติในห้องปฏิบัติการ จัดการเรียนการสอนที่มหาวิทยาลัยในวันเสาร์–อาทิตย์ ตามจำนวนชั่วโมงปฏิบัติที่หลักสูตรกำหนด","(3) การสอบกลางภาคและการสอบปลายภาคของทุกรายวิชาจัดสอบที่มหาวิทยาลัย เพื่อให้การวัดและประเมินผลการเรียนรู้เป็นไปตามหลักฐานเชิงประจักษ์และยืนยันตัวตนผู้สอบได้","(4) โครงงานวิศวกรรมเครื่องกลและการนำเสนอโครงงานจัดที่มหาวิทยาลัย โดยมีอาจารย์ที่ปรึกษาโครงงานติดตามความก้าวหน้าแบบออนไลน์ระหว่างภาคการศึกษา"];
 const SEC_TR="การเทียบโอนเป็นไปตามระเบียบมหาวิทยาลัยเทคโนโลยีราชมงคลกรุงเทพ ว่าด้วยการเทียบโอนผลการเรียน รายวิชาที่เทียบโอนต้องได้ระดับคะแนนไม่ต่ำกว่า C หรือ 2.00 เทียบโอนได้ไม่เกินสามในสี่ของหน่วยกิตรวมของหลักสูตร และผู้เรียนต้องศึกษาในมหาวิทยาลัยไม่น้อยกว่า 1 ปีการศึกษา คณะกรรมการหลักสูตรพิจารณาเทียบโอนโดยเทียบเนื้อหาและผลลัพธ์การเรียนรู้ของรายวิชา (CLO) เป็นรายบุคคล";
+// 2 ธ.ค. 2569: ภาคสมทบ (แผน ค. ทั้งเทียบโอน ปวส. และปริญญาตรีใบที่ 2) เป็นผู้เรียนเต็มเวลา เรียนนอกวัน–เวลาราชการ จัดการเรียนการสอนแบบออนไลน์ตามระเบียบ
+const SMB_FT="นักศึกษาภาคสมทบเป็นผู้เรียนเต็มเวลา เรียนนอกวัน–เวลาราชการ (จันทร์–ศุกร์ 18.00–21.00 น. และเสาร์–อาทิตย์) ลงทะเบียนภาคการศึกษาปกติไม่เกิน 22 หน่วยกิต และภาคฤดูร้อนไม่เกิน 9 หน่วยกิต ตามเกณฑ์มาตรฐานหลักสูตรระดับปริญญาตรี พ.ศ. 2565 ข้อ 12 จัดการเรียนการสอนแบบออนไลน์ตามระเบียบมหาวิทยาลัยกำหนด ดังนี้";
+// 2 ธ.ค. 2569: นักศึกษาภาคสมทบที่มีเอกสารแสดงประสบการณ์ทำงานอย่างน้อย 2 ปี เทียบโอนรายวิชาการฝึกงานได้
+const SMB_EXP="นักศึกษาภาคสมทบที่มีเอกสารแสดงประสบการณ์ทำงานไม่น้อยกว่า 2 ปี ยื่นเอกสารเพื่อเทียบโอนรายวิชา 4-116-312 การฝึกงานทางวิศวกรรมเครื่องกล (3 หน่วยกิต) ได้ ตามระเบียบมหาวิทยาลัยเทคโนโลยีราชมงคลกรุงเทพ ว่าด้วยการเทียบโอนผลการเรียน (การเทียบโอนความรู้และประสบการณ์) ผู้ที่เทียบโอนได้ไม่ต้องฝึกงานในภาคฤดูร้อนชั้นปีที่ 2";
 const SEC_ENG="ผู้สำเร็จการศึกษาวิศวกรรมศาสตรบัณฑิตที่เคยเรียนรายวิชาโครงงานหรือปริญญานิพนธ์ทางวิศวกรรมมาแล้ว และได้ระดับคะแนนไม่ต่ำกว่า C เทียบโอนรายวิชา 4-116-307 การเตรียมโครงงานวิศวกรรมเครื่องกล ได้ (รายวิชาที่มีเครื่องหมาย ** ในแผนการศึกษา) ส่วนรายวิชา 4-116-408 โครงงานวิศวกรรมเครื่องกล ต้องลงเรียนในแขนงวิชาที่เลือกทุกคน";
 // ลำดับวิชาที่ต้องเรียนก่อน ใช้จัดลำดับในร่างแผน (ไม่ใช่วิชาบังคับก่อนอย่างเป็นทางการ)
 // แผน ข. (ปวส.): เรียนวิชาปฏิบัติงานของแขนงก่อนวิชาแขนงปี 4
@@ -3471,11 +3480,11 @@ function pvsMapPanel(){return `<section class="panel"><h2>แนวทางเ�
   ${pvsMapRows().map(r=>`<tr>${r.map((v,i)=>`<td${i===0?' class="mono"':""}>${esc(v)}</td>`).join("")}</tr>`).join("")}</table></div></section>`}
 function pvsMapBook(){return `<p class="li" data-hd="1"><b>แนวทางเทียบโอนรายวิชาจากหลักสูตร ปวส. (สอศ. พ.ศ. 2567 และ 2563)</b></p>`+bkT(pvsMapRows(),["รหัสวิชา","รายวิชาในหลักสูตร","รายวิชา ปวส. 2567","รายวิชา ปวส. 2563","สาขา / เงื่อนไข"])+`<p class="ind">${esc(PVS_MAP_NOTE)}</p>`}
 // หน่วยกิตที่เผื่อไว้ในแต่ละภาค (เพดานลงทะเบียน − หน่วยกิตตามแผน) สำหรับลงเรียนรายวิชาที่เทียบโอนไม่ได้
-function altSpare(k){const cfg=ALT_CFG[k];const v=Object.keys(TRACKS).flatMap(t=>altSchedule(k,t).slots.filter(x=>!/ฤดูร้อน/.test(x.name)&&!x.cs.some(c=>c.fl&&c.fl.coop)).map(x=>cfg.cap-sumCr(x.cs)));return v.length?[Math.min(...v),Math.max(...v)]:[0,0]}
+function altSpare(k){const cfg=ALT_CFG[k];const v=(k==="pvsE"?["ME"]:Object.keys(TRACKS)).flatMap(t=>altSchedule(k,t).slots.filter(x=>!/ฤดูร้อน/.test(x.name)&&!x.cs.some(c=>c.fl&&c.fl.coop)).map(x=>cfg.cap-sumCr(x.cs)));return v.length?[Math.min(...v),Math.max(...v)]:[0,0]}
 function altSpareTxt(k){const [a,b]=altSpare(k);return `แผนการศึกษาจัดหน่วยกิตไว้ต่ำกว่าเพดานการลงทะเบียน (${ALT_CFG[k].cap} หน่วยกิตต่อภาค) ภาคละ ${a===b?a:a+"–"+b} หน่วยกิต เพื่อเผื่อให้ผู้ที่เทียบโอนได้ไม่ครบตามแผนลงเรียนรายวิชาที่ขาดเพิ่มได้ภายในระยะเวลาการศึกษาเดิม (ยกเว้นรายวิชาที่ติดลำดับวิชาบังคับก่อน)`}
 function altTransfer(k){const cfg=ALT_CFG[k],no=new Set([...(cfg.noTr||[]),...(cfg.noTrK||[])]);const S=state.altplan&&state.altplan[k];if(Array.isArray(S)){let L=S.filter(x=>!no.has(x));if(cfg.add&&(state.altplan[k+"V"]||0)<cfg.add.v){const rm=new Set(cfg.add.rm||[]);L=[...new Set([...L,...cfg.add.codes])].filter(x=>!rm.has(x))}return L}
   if(cfg.def)return cfg.def.filter(x=>!no.has(x));const cond=new Set(cfg.engOnly||[]),acc=new Set(cfg.accOnly||[]);return COURSES.filter(c=>(cfg.defG.includes(c.g)||acc.has(c.code))&&altReal(c)&&!cond.has(c.code)).map(c=>c.code).filter((x,i,s)=>s.indexOf(x)===i)}
-function altSchedule(k,t,opt={}){const cfg=ALT_CFG[k],tr=new Set(altTransfer(k));const SQ=k==="pvs"?[...ALT_SEQ,...ALT_SEQ_PVS]:ALT_SEQ;
+function altSchedule(k,t,opt={}){if(k==="pvsE")return altSchedule("pvs","ME",{...opt,intern:true,eve:true});const cfg=opt.eve?ALT_CFG.pvsE:ALT_CFG[k],tr=new Set(altTransfer(k));const SQ=k==="pvs"?[...ALT_SEQ,...ALT_SEQ_PVS]:ALT_SEQ;
   let L=trackCourses(t).filter(c=>altReal(c)&&!tr.has(c.code));
   // แผน ข. แนวทางที่ 2 แผนฝึกงาน: ใช้ 4-116-312 การฝึกงาน (ภาคฤดูร้อนชั้นปีที่ 2) + 4-116-313 ปัญหาพิเศษจากสถานประกอบการ แทนสหกิจศึกษา
   /* ฝึกงานฤดูร้อนปี 2 · ปัญหาพิเศษปี 3/1 · วิชาเลือกแขนงปี 3/2 */const FX=opt.intern?{"4-116-312":5,"4-116-313":6,"TE-1":7}:{};if(opt.intern)L=[...L.filter(c=>!(c.fl&&c.fl.coop)),...ALT_EXP.map(c=>({...c,fl:{...c.fl}}))];
