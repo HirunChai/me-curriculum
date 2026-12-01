@@ -848,7 +848,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 2 ธ.ค. 2569 (10:30)";
+const APP_VER="รุ่น 2 ธ.ค. 2569 (10:45)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -2774,9 +2774,9 @@ function viewPlanAlt(k){const cfg=ALT_CFG[k],tk=k==="sec"?"ME":state.track,inter
   return flowBar("plan")+`<p class="lead">${esc(cfg.t)} · แผนรายภาคสร้างจากแผนปกติ โดยตัดรายวิชาที่เทียบโอนออกและจัดรายวิชาที่เหลือตามลำดับวิชาบังคับก่อน ภาคฤดูร้อนจัดเฉพาะวิชาเลือกที่สาขาเปิด (มหาวิทยาลัยไม่เปิดวิชาศึกษาทั่วไปภาคฤดูร้อน) ภาคการศึกษาปกติไม่เกิน ${cfg.cap} หน่วยกิต ภาคฤดูร้อนไม่เกิน ${cfg.capSS} หน่วยกิต</p>
   <div class="row" style="margin-bottom:12px">${planAdmSeg()}</div>${k==="pvs"?`<div class="row" style="margin-bottom:12px"><span class="muted small">แนวทางประสบการณ์วิชาชีพ</span><div class="seg" role="group" aria-label="เลือกแนวทางประสบการณ์วิชาชีพ">${[["coop","แนวทางที่ 1 สหกิจศึกษา (ปี 4 ภาค 1)"],["intern","แนวทางที่ 2 ฝึกงาน (ฤดูร้อนปี 2)"]].map(([v,t])=>`<button data-pvspath="${v}" aria-pressed="${(state.pvsPath||"coop")===v}">${t}</button>`).join("")}</div></div>`:""}
   <div class="row" style="margin-bottom:12px">${k==="sec"?`<span class="tag">แขนงวิชา${esc(TRACKS.ME)} เท่านั้น</span><span class="muted small">วิชาเลือกแขนงเลือกได้จากคลังของทุกแขนง ·</span>`:trackSeg()}<span class="muted small">เทียบโอน ${sumCr(tr)} · เรียนในหลักสูตร ${sumCr(rest)} หน่วยกิต · ${S.years} ปีการศึกษา${k==="pvs"?" · เผื่อหน่วยกิตไว้ภาคละ "+altSpare(k).join("–")+" นก. สำหรับรายวิชาที่เทียบโอนไม่ได้":""}${trackStart?" · เริ่มวิชาของแขนง "+esc(trackStart.name):""}</span><button class="sm" data-gohash="#book/review">แก้รายวิชาที่เทียบโอน (ค4)</button></div>
+  ${k==="pvs"?planChartPanel("pvs"):""}
   <section class="panel"><h2>รายวิชาที่เทียบโอนได้ <span class="muted small num">· ${sumCr(tr)} หน่วยกิต</span></h2>${tr.length?planRowsHtml(tr):'<p class="muted small">ยังไม่ได้กำหนดรายวิชาที่เทียบโอน</p>'}</section>
   ${k==="pvs"?pvsMapPanel():""}
-  ${k==="pvs"?planChartPanel("pvs"):""}
   ${planSemNote()}
   ${yrs.map(y=>{const sl=S.slots.filter(x=>Math.floor(x.i/3)+1===y);return `<h2 style="margin:18px 0 6px">ชั้นปีที่ ${y} <span class="muted small num">· ${sumCr(sl.flatMap(x=>x.cs))} หน่วยกิต</span></h2>`+sl.map(x=>`<section class="panel"><h2>${esc(x.name)} <span class="muted small num">· ${sumCr(x.cs,c=>!(c.fl&&c.fl.nc))} หน่วยกิต</span></h2>${planRowsHtml(x.cs)}</section>`).join("")}).join("")}
   <div class="note">แผนนี้เป็นแผนเดียวกับที่ใส่ในเล่ม มคอ.2 หมวด 3 ข้อ 3.3 ${k==="pvs"?"(แผน ข.)":"(แผน ค.)"} ผู้ที่เทียบโอนได้ไม่ครบให้ลงเรียนรายวิชาที่ขาดเพิ่มตามแผนปกติ${(cfg.noTr||[]).length?" · "+cfg.noTr.join(", ")+" "+ALT_NOTE.noTr:""}${(cfg.engOnly||[]).length?" · ผู้จบ วศ.บ. เทียบโอน "+cfg.engOnly.join(", ")+" เพิ่มได้":""}${(cfg.accOnly||[]).length?" · "+cfg.accOnly.join(", ")+" (วิชาพื้นฐานที่สภาวิศวกรใช้สอบ) "+ALT_NOTE.accOnly+" แผนนี้แสดงกรณีเทียบโอนได้":""}</div>`}
