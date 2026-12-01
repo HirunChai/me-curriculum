@@ -848,7 +848,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 2 ธ.ค. 2569 (00:45)";
+const APP_VER="รุ่น 2 ธ.ค. 2569 (01:00)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -2317,7 +2317,7 @@ function viewNeeds(){
   const na=needsAnalysis();
   const head=`<tr><th>แหล่งที่มา</th><th>ความต้องการ</th>${PLOS.map(p=>`<th class="c">PLO${p.n}</th>`).join("")}<th>สถานะ</th><th></th></tr>`;
   const row=n=>state.needEdit===n.id?`<tr><td colspan="${PLOS.length+4}">${needForm(n)}</td></tr>`:
-    `<tr><td>${esc(n.src)}<div class="small muted">${esc(n.how)}</div></td><td>${n.t?esc(n.t):'<span class="muted small">รอสรุปผล</span>'}</td>${PLOS.map(p=>`<td class="c">${(n.plos||[]).includes(p.n)?'<span class="dot" title="โยงกับ PLO'+p.n+'"></span>':""}</td>`).join("")}<td>${pill(n.st==="have"?"pass":"warn",NEED_ST[n.st])}</td><td><button class="sm" data-neededit="${n.id}" ${dis()}>แก้ไข</button></td></tr>`;
+    `<tr><td>${refLink(n.src,n.how)}<div class="small muted">${refLink(n.how)}</div></td><td>${n.t?esc(n.t):'<span class="muted small">รอสรุปผล</span>'}</td>${PLOS.map(p=>`<td class="c">${(n.plos||[]).includes(p.n)?'<span class="dot" title="โยงกับ PLO'+p.n+'"></span>':""}</td>`).join("")}<td>${pill(n.st==="have"?"pass":"warn",NEED_ST[n.st])}</td><td><button class="sm" data-neededit="${n.id}" ${dis()}>แก้ไข</button></td></tr>`;
   return flowBar("needs")+`<p class="lead">AUN-QA ข้อ 1 ให้ PLO มาจากความต้องการของผู้มีส่วนได้ส่วนเสีย ตารางนี้คือภาคผนวก ก ข้อ 1 ของแม่แบบ 2570 ติ๊ก PLO ที่ตอบความต้องการแต่ละข้อ เมื่อได้ผลสำรวจแล้วให้กรอกสรุปและเปลี่ยนสถานะเป็น "มีข้อมูล"</p>
   <div class="sum">
    <div class="panel"><span class="muted small">ความต้องการที่มีข้อมูล</span><span class="big num">${na.L.filter(n=>n.st==="have").length}</span><span class="small muted">จาก ${na.L.length} รายการ</span></div>
@@ -3189,6 +3189,7 @@ document.addEventListener("keydown",e=>{if(e.target.id!=="cloQ"||e.key!=="Enter"
 
 // ---- แถบสถานะมุมขวาบน: ฉบับของหลักสูตร + การอัปเดตล่าสุด ----
 const CHANGELOG=[
+ ["2 ธ.ค. 2569 (01:00)","ก1 ความต้องการของผู้มีส่วนได้ส่วนเสีย: คลิกแหล่งที่มาที่อ้างบันทึกข้อความ (วช.040, วช.041) เพื่อเปิดเอกสารได้"],
  ["2 ธ.ค. 2569 (00:45)","เอกสารอ้างอิงกดดูได้: เก็บไฟล์ PDF ใน Supabase Storage (ส่วนตัว เปิดได้เฉพาะผู้เข้าระบบ) ผู้ดูแลอัปโหลดในแถบ จ1 · ข้อความที่อ้างเอกสาร (เช่น อว 0650.06/วช.040, วช.041) มีปุ่ม \"ดูเอกสาร\" · เพิ่มบันทึกข้อความ วช.040 และ วช.041 ในแถบ จ1"],
  ["2 ธ.ค. 2569 (00:15)","แผน ข. มี 2 แนวทาง: แนวทางที่ 1 สหกิจศึกษา ปี 4 ภาค 1 (3.5 ปี) และแนวทางที่ 2 ฝึกงานภาคฤดูร้อนปี 2 + ปัญหาพิเศษจากสถานประกอบการ (3 ปี) ตามแนวทางหลักสูตร 2566 · แสดงในแถบ ก5 และเล่มหลักสูตร หมวด 3"],
  ["2 ธ.ค. 2569 (00:00)","แผน ข.: ระบุหน่วยกิตที่เผื่อไว้ในแต่ละภาค (เพดาน 22 − ตามแผน) สำหรับผู้ที่เทียบโอนได้ไม่ครบ ในแถบ ก5 และเล่มหลักสูตร หมวด 3"],
@@ -4443,6 +4444,10 @@ async function refFilesLoad(){try{const {data,error}=await sb.storage.from(REF_B
 const refHas=id=>!!(state.refFiles&&state.refFiles[id]);
 const refById=id=>REGS.find(r=>r.id===id)||((state.regs&&state.regs.user)||[]).find(r=>r.id===id);
 // หาเอกสารที่ถูกอ้างในข้อความ (เช่น "วช.040") แล้วคืนปุ่ม "ดูเอกสาร"
+// ข้อความที่อ้างเอกสาร → ลิงก์กดเปิดเอกสาร (ไม่มีไฟล์/ลิงก์ = ข้อความธรรมดา)
+const refIdOf=text=>{const t=String(text||"");const r=REGS.find(r=>(r.codes||[]).some(c=>t.includes(c)));return r?r.id:""};
+function refLink(text,ctx){const id=refIdOf((ctx||"")+" "+text);const r=id&&refById(id);if(!r||!(refHas(id)||r.url))return esc(text);
+  return `<a href="#" data-refopen="${esc(id)}" title="เปิดเอกสาร: ${esc(r.t)}">${esc(text)} 📄</a>`}
 function refBtns(text){const t=String(text||"");return REGS.filter(r=>(r.codes||[]).some(c=>t.includes(c))).map(r=>refBtn(r.id)).join("")}
 function refBtn(id,label){const r=refById(id);if(!r)return"";const ok=refHas(id)||r.url;
   return ` <button type="button" class="small" data-refopen="${esc(id)}" title="${esc(r.t)}"${ok?"":" disabled"}>📄 ${esc(label||(ok?"ดูเอกสาร":"ยังไม่มีไฟล์เอกสาร"))}</button>`}
