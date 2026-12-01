@@ -358,6 +358,7 @@ a{color:var(--ph)}
 .aun-evl{padding-left:1.2em}.aun-evl li.ok::marker{color:var(--pass)}.aun-score{font-size:2em;font-weight:700;color:#fff;background:var(--accent);border-radius:50%;width:1.8em;height:1.8em;display:inline-flex;align-items:center;justify-content:center}
 .aun-pbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 16px;border-top:1px solid var(--line);background:var(--soft)}.aun-pc{flex:1;display:flex;gap:4px;flex-wrap:wrap;justify-content:center}.aun-pc button[aria-pressed="true"]{background:var(--accent);color:#fff}
 @media print{.aun-pbar{display:none}.aun-pres{position:static}}
+.pre-bar{display:block;width:fit-content;margin-top:3px;padding:1px 8px;border-radius:4px;font-size:.82em;background:var(--accent-soft);color:var(--accent);border-left:3px solid var(--accent)}
 </style>
 
 </head>
@@ -847,7 +848,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 1 ธ.ค. 2569 (21:45)";
+const APP_VER="รุ่น 1 ธ.ค. 2569 (22:00)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -2461,6 +2462,9 @@ const preNext=code=>Object.entries(PREREQ).filter(([,v])=>v.p.includes(code)).ma
 function prereqOrderIssues(){const out=[];Object.keys(TRACKS).forEach(tk=>{const L=COURSES.filter(c=>inTrack(c,tk));const at={};L.forEach(c=>at[c.code]=c.term);
   Object.entries(PREREQ).forEach(([c,v])=>{if(!at[c])return;v.p.forEach(p=>{if(!at[p])return;const bad=v.co?termOrd(at[p])>termOrd(at[c]):termOrd(at[p])>=termOrd(at[c]);
     if(bad&&!out.some(o=>o.c===c&&o.p===p))out.push({c,p,co:!!v.co,tc:at[c],tp:at[p]})})})});return out}
+// แถบข้อความวิชาบังคับก่อนในตารางแผนการเรียน (ก5)
+function prereqBar(code){const pq=PREREQ[code];if(!pq)return "";
+  return `<div class="pre-bar">วิชาบังคับก่อน: ${pq.p.map(p=>`<span class="mono">${esc(p)}</span> ${esc(cNm(p))}`).join(" และ ")}${pq.co?" (เรียนควบคู่กันได้)":""}</div>`}
 function prereqHtml(code,full){const pq=PREREQ[code],nx=preNext(code);const iss=prereqOrderIssues().filter(o=>o.c===code);
   const pre=pq?pq.p.map(p=>`<span class="mono">${esc(p)}</span> ${esc(cNm(p))}`).join(" และ ")+(pq.co?" (เรียนควบคู่กันได้)":""):"ไม่มี";
   if(!full)return pq?`<div class="small" style="color:var(--accent)">วิชาบังคับก่อน: ${pre}</div>`:"";
@@ -2759,7 +2763,7 @@ function readCloForm(){
 const PLAN_ADM=[["reg","แผน ก. ปกติ 4 ปี (ม.6 / ปวช.)"],["pvs","แผน ข. เทียบโอน ปวส. (ภาคปกติ)"],["sec","แผน ค. ปริญญาตรีใบที่ 2 (ภาคสมทบ)"]];
 function planAdmSeg(){const a=state.planAdm||"reg";return `<div class="seg" role="group" aria-label="เลือกแผนการรับ">${PLAN_ADM.map(([k,v])=>`<button data-planadm="${k}" aria-pressed="${a===k}">${v}</button>`).join("")}</div>`}
 function planRowsHtml(rows,lv){return `<div class="scroll"><table><tr><th>รหัส</th><th>รายวิชา</th><th>นก. (ท-ป-ศ)</th><th>กลุ่ม</th>${lv?PLOS.map(p=>`<th class="c">PLO${p.n}</th>`).join(""):""}</tr>
-  ${rows.map(c=>`<tr><td class="mono">${c.g==="FREE"||c.g==="TE"?"x-xxx-xxx":esc(c.code)}</td><td>${esc(c.th)}${c.g==="TR"?' <span class="tag">วิชาของแขนง</span>':""}${c.g==="TE"?' <span class="tag">วิชาชีพเลือก</span>':""}</td><td class="mono">${c.fl&&c.fl.nc?`(${c.t})`:c.cr}(${c.t}-${c.p}-${c.s})</td><td class="small muted">${GROUPS[c.g]}</td>${lv?lv(c):""}</tr>`).join("")}</table></div>`}
+  ${rows.map(c=>`<tr><td class="mono">${c.g==="FREE"||c.g==="TE"?"x-xxx-xxx":esc(c.code)}</td><td>${esc(c.th)}${c.g==="TR"?' <span class="tag">วิชาของแขนง</span>':""}${c.g==="TE"?' <span class="tag">วิชาชีพเลือก</span>':""}${prereqBar(c.code)}</td><td class="mono">${c.fl&&c.fl.nc?`(${c.t})`:c.cr}(${c.t}-${c.p}-${c.s})</td><td class="small muted">${GROUPS[c.g]}</td>${lv?lv(c):""}</tr>`).join("")}</table></div>`}
 function planSemCheck(){const bad=[];Object.keys(TRACKS).forEach(t=>["pvs","sec"].forEach(k=>{if(k==="sec"&&t!=="ME")return;altSchedule(k,t).slots.forEach(x=>x.cs.forEach(c=>{if(c.dept!=="ME"||/SS$/.test(c.term)||(c.fl&&c.fl.coop))return;const sm=/ฤดูร้อน/.test(x.name)?"SS":(x.name.match(/ภาคการศึกษาที่ (\d)/)||[])[1];if(sm!==c.term.slice(-1))bad.push([k,t,c.code,x.name])}))}));return bad}
 function planSemNote(){const b=planSemCheck();const n=COURSES.filter(c=>c.dept==="ME"&&!(c.fl&&c.fl.pool)&&!/SS$/.test(c.term)).filter((c,i,s)=>s.findIndex(x=>x.code===c.code)===i);
   return b.length?`<div class="note" style="border-color:#b42318">รายวิชาที่สาขาเปิดแต่อยู่คนละภาคการศึกษาระหว่างแผนการรับ ${b.length} รายการ: ${b.slice(0,8).map(x=>esc(x[2]+" ("+ALT_CFG[x[0]].t+" "+TRACKS[x[1]]+" "+x[3]+")")).join(" · ")}</div>`
@@ -2782,7 +2786,7 @@ function viewPlan(){
   const nm=c=>c.g==="TE"&&c.fl.slot?'<b>วิชาเลือกแขนง</b> <a href="#tePool" class="small">เลือกจากคลังวิชาเลือกแขนง</a>':c.g==="FREE"?"วิชาเลือกเสรี"+(/SS$/.test(c.term)?' <span class="small muted">(สาขาเปิดในภาคฤดูร้อน)</span>':""):esc(c.th);
   const termPanel=k=>{const rows=L.filter(c=>c.term===k);if(!rows.length)return"";return `<section class="panel"><h2>${TERM_TH[k]} <span class="muted small num">· ${sumCr(rows)} หน่วยกิต</span></h2>
   <div class="scroll"><table><tr><th>รหัส</th><th>รายวิชา</th><th>นก. (ท-ป-ศ)</th><th>กลุ่ม</th>${PLOS.map(p=>`<th class="c">PLO${p.n}</th>`).join("")}<th></th></tr>
-  ${rows.map(c=>ed===c.code?`<tr><td colspan="${PLOS.length+5}">${courseForm(c,false)}</td></tr>`:`<tr><td class="mono">${c.fl.slot?"x-xxx-xxx":esc(c.code)}</td><td>${nm(c)}${c.g==="TR"?' <span class="tag">วิชาของแขนง</span>':""}${c.fl.proposed?' <span class="tag">ร่างใหม่</span>':""}${c.fl.added?' <span class="tag">เพิ่มบนเว็บ</span>':""}${c.fl.edited?' <span class="tag">แก้ไขแล้ว</span>':""}${c.dept==="EXT"&&!c.fl.slot&&c.g!=="FREE"?' <span class="tag">สอนโดยหน่วยงานอื่น</span>':""}</td><td class="mono">${c.cr}(${c.t}-${c.p}-${c.s})</td><td class="small muted">${GROUPS[c.g]}</td>${lv(c)}<td>${c.fl.slot?"":`<button class="sm" data-courseedit="${esc(c.code)}" ${dis()}>แก้ไข</button>`}</td></tr>`).join("")}</table></div></section>`};
+  ${rows.map(c=>ed===c.code?`<tr><td colspan="${PLOS.length+5}">${courseForm(c,false)}</td></tr>`:`<tr><td class="mono">${c.fl.slot?"x-xxx-xxx":esc(c.code)}</td><td>${nm(c)}${c.g==="TR"?' <span class="tag">วิชาของแขนง</span>':""}${c.fl.proposed?' <span class="tag">ร่างใหม่</span>':""}${c.fl.added?' <span class="tag">เพิ่มบนเว็บ</span>':""}${c.fl.edited?' <span class="tag">แก้ไขแล้ว</span>':""}${c.dept==="EXT"&&!c.fl.slot&&c.g!=="FREE"?' <span class="tag">สอนโดยหน่วยงานอื่น</span>':""}${prereqBar(c.code)}</td><td class="mono">${c.cr}(${c.t}-${c.p}-${c.s})</td><td class="small muted">${GROUPS[c.g]}</td>${lv(c)}<td>${c.fl.slot?"":`<button class="sm" data-courseedit="${esc(c.code)}" ${dis()}>แก้ไข</button>`}</td></tr>`).join("")}</table></div></section>`};
   const yearHead=(ys,extra)=>ys.map(y=>`<h2 style="margin:18px 0 6px">ชั้นปีที่ ${y} <span class="muted small num">· ${sumCr(L.filter(c=>c.term[1]===y))} หน่วยกิต</span>${extra||""}</h2>`+TERMS.filter(k=>k[1]===y).map(termPanel).join("")).join("");
   return flowBar("plan")+`<p class="lead">โครงสร้างหน่วยกิตและแผนการเรียนรายภาค ชั้นปีที่ 1–2 ทุกแขนงเรียนเหมือนกัน แยกแขนงตั้งแต่ชั้นปีที่ 3 แก้ไขรายวิชาได้ที่ปุ่มแก้ไขของแต่ละแถว ระดับ PLO มาจาก CLO ใน ก3</p>
   <div class="row" style="margin-bottom:12px">${planAdmSeg()}<span class="muted small">รวม ${sumCr(L)} หน่วยกิตทุกแขนง</span><button id="courseAdd" ${dis()}>+ เพิ่มรายวิชา</button></div>
@@ -3184,6 +3188,7 @@ document.addEventListener("keydown",e=>{if(e.target.id!=="cloQ"||e.key!=="Enter"
 
 // ---- แถบสถานะมุมขวาบน: ฉบับของหลักสูตร + การอัปเดตล่าสุด ----
 const CHANGELOG=[
+ ["1 ธ.ค. 2569 (22:00)","ก5: รายวิชาที่มีวิชาบังคับก่อนแสดงแถบข้อความบอกวิชาบังคับก่อนใต้ชื่อวิชา"],
  ["1 ธ.ค. 2569 (21:45)","แผน ก.: ปี 2 ภาค 2 และปี 3 ภาค 1 รับหน่วยกิตสูง (22) ปี 4 ภาค 1 เบาลง (14) เพื่อทำโครงงานก่อนสหกิจ"],
  ["1 ธ.ค. 2569 (21:30)","แผน ก. ปกติ 4 ปี: ไม่มีภาคฤดูร้อน · ปี 1 ลดวิชาคำนวณ (ฟิสิกส์ 2 และสถิตยศาสตร์ไปปี 2 ภาค 1 แทนด้วยวิชาศึกษาทั่วไป) · ภาคปกติ 18–20 หน่วยกิต"],
  ["1 ธ.ค. 2569 (18:15)","แผนเทียบโอน ปวส.: เพิ่มรายวิชาเทียบโอน 0-121-001, 0-122-002, 0-123-003 และวิชาเลือกศึกษาทั่วไป 2 วิชา (รวมเทียบโอน 30 หน่วยกิต)"],
