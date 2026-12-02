@@ -848,7 +848,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 2 ธ.ค. 2569 (13:15)";
+const APP_VER="รุ่น 2 ธ.ค. 2569 (14:00)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -3279,6 +3279,7 @@ document.addEventListener("keydown",e=>{if(e.target.id!=="cloQ"||e.key!=="Enter"
 
 // ---- แถบสถานะมุมขวาบน: ฉบับของหลักสูตร + การอัปเดตล่าสุด ----
 const CHANGELOG=[
+ ["2 ธ.ค. 2569 (14:00)","แถบ ฉ2 เตรียมข้อมูล EdPEx (เกณฑ์ 2567–2570): โปรไฟล์หลักสูตร P.1–P.2 (ร่างจากข้อมูลในแพลตฟอร์ม) · ตารางโยงเกณฑ์ 1.1–7.5 กับหลักฐาน สถานะ ผู้รับผิดชอบ กำหนดเสร็จ · ชุด KPI หมวด 7 ย้อนหลัง 5 ปี แยกกลุ่มผู้เรียน ตรวจความครบ LeTCI · พิมพ์ PDF"],
  ["2 ธ.ค. 2569 (13:15)","ใช้คำว่า ภาคสมทบ แบบเต็มเวลา นอกเวลาราชการ ให้ตรงกันทั้งเล่ม (หมวด 1 ข้อ 5.1 · หมวด 3 ข้อ 2.2 2.3.3 2.8 แผน ค. · ตารางเปรียบเทียบ) แถบ ก5 และผังแผนการเรียน"],
  ["2 ธ.ค. 2569 (13:00)","เล่มหลักสูตรสอดคล้องกับแผน ค. ภาคสมทบ: หมวด 3 ข้อ 2.2 (ผู้เรียนเต็มเวลา) 2.3.3 (ภาคสมทบ 2 กลุ่ม) 2.7 2.8 (ออนไลน์ผสมผสานตามระเบียบ) 2.9 และกลุ่มประสบการณ์วิชาชีพแบบที่ 2 (เทียบโอนการฝึกงานจากประสบการณ์ทำงาน 2 ปี) · ข้อ 3.3 แผนการศึกษา: แผน ค. ภาคสมทบ แยก ค.1 แผนเทียบโอน ปวส. (ภาคสมทบ) และ ค.2 แผนปริญญาตรีใบที่ 2 (แผนรายบุคคล) · ตารางเปรียบเทียบหลักสูตร · กฎแก้ข้อความ P29a–c (ค4)"],
  ["2 ธ.ค. 2569 (12:00)","แผน ค. ภาคสมทบ: เทียบโอนการฝึกงาน 4-116-312 จากเอกสารแสดงประสบการณ์ทำงานไม่น้อยกว่า 2 ปี · ผังแผนการเรียนมีเชิงอรรถ"],
@@ -4858,13 +4859,152 @@ document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&(t.dataset
 document.addEventListener("focusin",e=>{const d=e.target&&e.target.dataset;if(d&&(d.aunnar||d.aunev||d.aunlib||d.aunbook))state.aunTyping=true});
 document.addEventListener("focusout",e=>{const d=e.target&&e.target.dataset;if(d&&(d.aunnar||d.aunev||d.aunlib||d.aunbook)){state.aunTyping=false;if(state.pending){state.pending=false;setTimeout(()=>{if(!busy())render()},50)}}});
 
+// ---- ฉ2 เตรียมข้อมูล EdPEx (เกณฑ์ EdPEx พ.ศ. 2567–2570 ปรับจาก Baldrige 2023–2024) ----
+// หลักสูตรไม่ได้ถูกตรวจ EdPEx โดยตรง แต่เป็นผู้ส่งข้อมูลป้อนให้รายงานของคณะ/มหาวิทยาลัย: โปรไฟล์ (P.1–P.2) · ตารางโยงเกณฑ์ 1.1–7.5 · ชุด KPI ผลลัพธ์ (LeTCI)
+const EDPEX_VER="เกณฑ์ EdPEx พ.ศ. 2567–2570";
+const EDPEX_ITEMS=[
+ ["P.1","ลักษณะองค์กร","Organizational Description",0,"P","ก5 โครงสร้างและแผนการเรียน (3 แขนง 3 แผนการรับ) · ข1 อาจารย์ · ข6 ห้องปฏิบัติการ · จ1 กฎหมายและระเบียบ","partial","สรุปโปรไฟล์หลักสูตรในส่วนที่ 1 ด้านล่างให้ครบทุกช่อง และให้คณะกรรมการหลักสูตรรับรอง"],
+ ["P.2","สถานการณ์องค์กร","Organizational Situation",0,"P","SWOT และความเสี่ยงในเล่ม มคอ.2 หมวด 1 · ข้อมูลรับเข้าและคงอยู่ 2565–2569","partial","ระบุคู่แข่งและคู่เทียบในกลุ่ม มทร. ความท้าทายและความได้เปรียบเชิงกลยุทธ์ และระบบปรับปรุงผลการดำเนินการ"],
+ ["1.1","การนำองค์กรโดยผู้นำระดับสูง","Senior Leadership",65,"1","คณะกรรมการบริหารหลักสูตร · อาจารย์ผู้รับผิดชอบหลักสูตร (ข1)","gap","บันทึกวิธีที่ผู้นำหลักสูตรกำหนดทิศทาง สื่อสาร ทบทวนผล และสร้างบรรยากาศให้ปรับปรุงต่อเนื่อง (รายงานการประชุม แผนสื่อสาร)"],
+ ["1.2","การกำกับดูแลและการทำประโยชน์ให้สังคม","Governance and Societal Contributions",50,"1","การรับรองจาก สป.อว. และสภาวิศวกร (ค1–ค4) · แขนงยานยนต์พลังงานใหม่ และพลังงานและสิ่งแวดล้อม","gap","กำหนดตัววัดการทำประโยชน์ให้สังคม (SDG/ESG เช่น โครงงานด้านพลังงาน บริการวิชาการ) และกลไกกำกับด้านจริยธรรมและการปฏิบัติตามระเบียบ"],
+ ["2.1","การจัดทำกลยุทธ์","Strategy Development",45,"2","นโยบายมหาวิทยาลัย คณะ แผนพัฒนาฯ ฉบับที่ 13 (จ1) · ก1 ที่มาของ PLO","partial","ทำตารางเชื่อมเป้าประสงค์เชิงกลยุทธ์ของคณะ → แผนปฏิบัติการของหลักสูตร → KPI → ค่าเป้าหมาย 5 ปี"],
+ ["2.2","การนำกลยุทธ์ไปปฏิบัติ","Strategy Implementation",45,"2","แผนเปลี่ยนผ่านหลักสูตร (ข5) · แผนการรับนักศึกษา 5 ปี","partial","แผนปฏิบัติการรายปีพร้อมทรัพยากร ผู้รับผิดชอบ และการคาดการณ์ผลเทียบคู่เทียบ"],
+ ["3.1","ความคาดหวังของลูกค้า","Customer Expectations",40,"3","ก1 ความต้องการผู้มีส่วนได้ส่วนเสีย (แบบสำรวจ ผู้ใช้บัณฑิต ศิษย์เก่า)","partial","วงจรรับฟังเสียงผู้เรียนแยกกลุ่ม (แผน ก. แผน ข. แผน ค. ภาคสมทบ) และผู้ใช้บัณฑิต ทั้งก่อนเข้า ระหว่างเรียน และหลังจบ"],
+ ["3.2","ความผูกพันของลูกค้า","Customer Engagement",45,"3","ระบบอาจารย์ที่ปรึกษา การเทียบโอน ปวส. CWIE","partial","ระบบจัดการข้อร้องเรียน และตัววัดความผูกพัน (ไม่ใช่แค่ความพึงพอใจ) แยกตามกลุ่มผู้เรียน"],
+ ["4.1","การวัด วิเคราะห์ และปรับปรุงผลการดำเนินการ","Measurement, Analysis, and Improvement",45,"4","ก6 ตรวจเกณฑ์อัตโนมัติ · ฉ1 KPI AUN-QA · แพลตฟอร์มหลักสูตร","partial","นิยาม KPI ให้ครบในส่วนที่ 3 ด้านล่าง (สูตร ความถี่ ผู้รับผิดชอบ ค่าเป้าหมาย คู่เทียบ) และรอบทบทวนผลทุกภาค"],
+ ["4.2","การจัดการสารสนเทศและความรู้","Information and Knowledge Management",45,"4","แพลตฟอร์มนี้ (ข้อมูลรวมศูนย์ ประวัติการแก้ไข) · จ1 คลังเอกสารอ้างอิง","ok","เพิ่มนโยบายความปลอดภัยของข้อมูล (สิทธิ์ผู้ใช้ การสำรองข้อมูล) และการแลกเปลี่ยนเรียนรู้ (KM) ระหว่างแขนง"],
+ ["5.1","สภาพแวดล้อมของบุคลากร","Workforce Environment",40,"5","ข1 อาจารย์ผู้รับผิดชอบแขนงละ 3 คน · ข2 ภาระสอน · ข6 ห้องปฏิบัติการ","partial","แผนขีดความสามารถและอัตรากำลัง 5 ปี เมื่อเปิด 3 แขนงและภาคสมทบ"],
+ ["5.2","ความผูกพันของบุคลากร","Workforce Engagement",45,"5","ข4 ประวัติอาจารย์และผลงาน","gap","แผนพัฒนารายบุคคล (IDP) และตัววัดความผูกพันของบุคลากร"],
+ ["6.1","กระบวนการทำงาน","Work Processes",40,"6","ก1–ก5 กระบวนการออกแบบ PLO → CLO → Mapping → แผนการเรียน · ระบบเทียบโอน ปวส. · CWIE","ok","เขียนกระบวนการหลักแบบ ADLI (ข้อกำหนด ตัววัดระหว่างทาง และหลักฐานการปรับปรุงจากหลักสูตร 2566)"],
+ ["6.2","ประสิทธิผลของการปฏิบัติการ","Operational Effectiveness",45,"6","ข3 ตารางสอน · ภาคสมทบสอนออนไลน์ผสมผสาน","partial","ตัววัดประสิทธิภาพ (ต้นทุนต่อหัว การใช้ห้องปฏิบัติการ) และแผนรองรับภาวะฉุกเฉิน/ความต่อเนื่องของการเรียนการสอน"],
+ ["7.1","ผลลัพธ์ด้านการเรียนรู้และกระบวนการ","Student Learning and Process Results",120,"7","ข้อมูลรับเข้าและคงอยู่ 2565–2569 · ฉ1 (หลักสูตร 2566)","gap","กรอกชุด KPI กลุ่ม 7.1 ในส่วนที่ 3 ให้มีแนวโน้มอย่างน้อย 3 ปี แยกกลุ่มผู้เรียน และมีคู่เทียบ"],
+ ["7.2","ผลลัพธ์ด้านลูกค้า","Customer Results",80,"7","ผลความพึงพอใจของผู้ใช้บัณฑิต (ฉ1)","gap","ผลความพึงพอใจและความผูกพันของนักศึกษา ผู้ใช้บัณฑิต สถานประกอบการสหกิจ"],
+ ["7.3","ผลลัพธ์ด้านบุคลากร","Workforce Results",80,"7","ข4 ผลงานอาจารย์","gap","สัดส่วนอาจารย์ต่อนักศึกษา ผลงานวิชาการ การพัฒนาตนเอง ความผูกพัน"],
+ ["7.4","ผลลัพธ์ด้านการนำและการกำกับดูแล","Leadership and Governance Results",80,"7","ผลการรับรองหลักสูตร (ค1–ค4)","gap","ผลการรับรองจาก สป.อว. และสภาวิศวกร การปฏิบัติตามระเบียบ ผลงานที่เป็นประโยชน์ต่อสังคม"],
+ ["7.5","ผลลัพธ์ด้านงบประมาณ การเงิน ตลาด และกลยุทธ์","Budgetary, Financial, Market, and Strategy Results",90,"7","ข้อมูลรับเข้า 2565–2569 · ประมาณการงบประมาณในเล่ม มคอ.2","partial","ยอดรับเทียบแผน ส่วนแบ่งผู้สมัครในกลุ่ม มทร. ต้นทุนต่อหัว รายได้ภาคสมทบ ผลตามแผนกลยุทธ์"]];
+const EDPEX_ST=[["ok","มีแล้ว"],["partial","มีบางส่วน"],["gap","ยังไม่มี"]];
+const EDPEX_YEARS=[2565,2566,2567,2568,2569];
+const EDPEX_SEG=[["M6","แผน ก. (ม.6/ปวช.)"],["PVS","แผน ข. ปวส. ภาคปกติ"],["SMB","แผน ค. ภาคสมทบ"]];
+// KPI เริ่มต้น: [id, ข้อ, ชื่อ, หน่วย, ทิศทางที่ดี (up/down), แหล่งข้อมูล]
+const EDPEX_KPI0=[
+ ["adm","7.5","จำนวนนักศึกษารับเข้า","คน","up","ระบบทะเบียน"],
+ ["adm_plan","7.5","ร้อยละรับเข้าเทียบแผนรับ","%","up","ระบบทะเบียน / แผนรับ"],
+ ["ret","7.1","อัตราคงอยู่ของนักศึกษา (คงอยู่+สำเร็จ ÷ รับเข้า)","%","up","ระบบทะเบียน"],
+ ["ret1","7.1","อัตราคงอยู่หลังชั้นปีที่ 1","%","up","ระบบทะเบียน"],
+ ["grad_on","7.1","อัตราสำเร็จการศึกษาตามระยะเวลาของแผน","%","up","ระบบทะเบียน"],
+ ["plo","7.1","ร้อยละนักศึกษาที่บรรลุ PLO ตามเกณฑ์","%","up","ผลประเมิน PLO/YLO"],
+ ["coe","7.1","อัตราสอบผ่านใบอนุญาตประกอบวิชาชีพ (ภาคีวิศวกร)","%","up","สภาวิศวกร"],
+ ["coop","7.1","ผลประเมินสหกิจศึกษาเฉลี่ยจากสถานประกอบการ","คะแนน (5)","up","งานสหกิจศึกษา"],
+ ["emp","7.1","ภาวะการมีงานทำภายใน 1 ปี","%","up","สำรวจภาวะการมีงานทำ"],
+ ["sal","7.1","เงินเดือนเริ่มต้นเฉลี่ยของบัณฑิต","บาท","up","สำรวจภาวะการมีงานทำ"],
+ ["sat_st","7.2","ความพึงพอใจของนักศึกษาต่อหลักสูตร","คะแนน (5)","up","แบบสำรวจนักศึกษา"],
+ ["eng_st","7.2","ความผูกพันของนักศึกษา (ตั้งใจเรียนต่อ/แนะนำผู้อื่น)","%","up","แบบสำรวจนักศึกษา"],
+ ["sat_emp","7.2","ความพึงพอใจของผู้ใช้บัณฑิต","คะแนน (5)","up","แบบสำรวจผู้ใช้บัณฑิต"],
+ ["compl","7.2","จำนวนข้อร้องเรียนที่แก้ไขแล้ว / ทั้งหมด","%","up","ระบบข้อร้องเรียน"],
+ ["fte","7.3","สัดส่วนนักศึกษาเต็มเวลาเทียบเท่าต่ออาจารย์","FTES : 1","down","งานบุคคล / ทะเบียน"],
+ ["pub","7.3","ผลงานวิชาการของอาจารย์ต่อคนต่อปี","เรื่อง","up","ข4 ประวัติอาจารย์และผลงาน"],
+ ["dev","7.3","ร้อยละอาจารย์ที่ได้รับการพัฒนาตามแผน IDP","%","up","งานบุคคล"],
+ ["eng_wf","7.3","ความผูกพันของบุคลากร","คะแนน (5)","up","แบบสำรวจบุคลากร"],
+ ["acc","7.4","ผลการรับรองหลักสูตร (สป.อว. / สภาวิศวกร)","สถานะ","up","สป.อว. / สภาวิศวกร"],
+ ["sdg","7.4","จำนวนโครงงาน/บริการวิชาการที่ตอบ SDG ด้านพลังงานและสิ่งแวดล้อม","ชิ้น","up","สาขาวิชา"],
+ ["share","7.5","ส่วนแบ่งผู้สมัครเทียบหลักสูตรวิศวกรรมเครื่องกลในกลุ่ม มทร.","%","up","TCAS / มทร."],
+ ["cost","7.5","ต้นทุนต่อหัวนักศึกษา","บาท/คน/ปี","down","งานคลัง"]];
+// ข้อมูลที่ดึงอัตโนมัติจากระบบทะเบียน (ENROLL): รับเข้า และอัตราคงอยู่
+function edpexAuto(id,seg,y){const d=ENROLL[y]&&ENROLL[y][seg];if(!d)return null;
+  if(id==="adm")return d[0]!=null?d[0]:null;
+  if(id==="ret")return d[0]?+(((d[2]||0)+(d[3]||0))/d[0]*100).toFixed(1):null;return null}
+const edpexDoc=()=>state.edpex||{prof:{},items:{},kpi:{},kadd:[]};
+let edpexT;function edpexSave(){clearTimeout(edpexT);edpexT=setTimeout(()=>{const d=JSON.parse(JSON.stringify(edpexDoc()));dbWrite(db=>db.doc("program/edpex").set({...d,ver:EDPEX_VER,updatedAt:new Date().toISOString(),by:(state.user&&state.user.email)||""}),"ข้อมูล EdPEx")},700)}
+function edpexMut(fn){const d=state.edpex=state.edpex||{prof:{},items:{},kpi:{},kadd:[]};d.prof=d.prof||{};d.items=d.items||{};d.kpi=d.kpi||{};d.kadd=d.kadd||[];fn(d);edpexSave()}
+// ส่วนที่ 1 โปรไฟล์หลักสูตร: ร่างจากข้อมูลในแพลตฟอร์ม
+function edpexProfDraft(){const trs=Object.keys(TRACKS);let cr="";try{cr=Math.min(...trs.map(t=>sumCr(trackCourses(t).filter(c=>!(c.fl&&c.fl.pool)))))}catch(e){}
+  const y=Math.max(...Object.keys(ENROLL).map(Number)),E=ENROLL[y]||{};const fac=(state.faculty||[]).length;
+  const law=REGS.filter(r=>r.lv==="law"||r.lv==="coe").map(r=>r.t).slice(0,6);
+  return [
+   ["prog","P.1ก(1) หลักสูตรและบริการ",`หลักสูตรวิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมเครื่องกล (หลักสูตรปรับปรุง พ.ศ. 2571) ${cr} หน่วยกิต 3 แขนงวิชา (${trs.map(t=>TRACKS[t]).join(" · ")}) ได้รับปริญญาเดียวกันและสอบใบอนุญาตประกอบวิชาชีพวิศวกรรมควบคุม สาขาวิศวกรรมเครื่องกลได้ทุกแขนง · แผนการรับ: แผน ก. ปกติ 4 ปี · แผน ข. เทียบโอน ปวส. (ภาคปกติ แนวทางสหกิจศึกษา/ฝึกงาน) · แผน ค. ภาคสมทบ แบบเต็มเวลา นอกเวลาราชการ (เทียบโอน ปวส. และปริญญาตรีใบที่ 2) · จัดการศึกษาเชิงบูรณาการกับการทำงาน (CWIE) ผ่านสหกิจศึกษา`],
+   ["mvv","P.1ก(2) พันธกิจ วิสัยทัศน์ ค่านิยม และวัฒนธรรม",(BF("philo")||"").split("\n").filter(Boolean).join(" ")+` · ผลลัพธ์การเรียนรู้ของหลักสูตร ${PLOS.length} PLO`],
+   ["staff","P.1ก(3) ลักษณะบุคลากร",`อาจารย์ประจำหลักสูตร${fac?" "+fac+" คน":""} อาจารย์ผู้รับผิดชอบหลักสูตรแขนงละอย่างน้อย 3 คน (ข1) ภาระสอน (ข2) ประวัติและผลงาน (ข4) · บุคลากรสายสนับสนุน: [[..]]`],
+   ["asset","P.1ก(4) สินทรัพย์",`ห้องปฏิบัติการและครุภัณฑ์ (ข6) · ห้องคอมพิวเตอร์ · ระบบจัดการเรียนรู้ (LMS) สำหรับภาคสมทบ · แพลตฟอร์มข้อมูลหลักสูตร`],
+   ["reg","P.1ก(5) สภาพแวดล้อมด้านกฎระเบียบ",law.join(" · ")+" · รายการทั้งหมดใน จ1"],
+   ["seg","P.1ข(2) ผู้เรียน ลูกค้ากลุ่มอื่น และผู้มีส่วนได้ส่วนเสีย",`ผู้เรียน 3 กลุ่ม (รับเข้าปีการศึกษา ${y}): แผน ก. ม.6/ปวช. ${E.M6?E.M6[0]:"–"} คน · แผน ข. ปวส. ภาคปกติ ${E.PVS?E.PVS[0]??"–":"–"} คน · แผน ค. ภาคสมทบ ${E.SMB&&E.SMB[0]!=null?E.SMB[0]:"–"} คน · ลูกค้ากลุ่มอื่น: ผู้ใช้บัณฑิต สถานประกอบการสหกิจศึกษา ผู้ปกครอง · ผู้มีส่วนได้ส่วนเสีย: สภาวิศวกร สป.อว. ศิษย์เก่า ชุมชน (ความต้องการของแต่ละกลุ่มดูที่ ก1)`],
+   ["part","P.1ข(3) ผู้ส่งมอบ คู่ความร่วมมือ และผู้ให้ความร่วมมือ","สถานประกอบการสหกิจศึกษาและฝึกงาน: [[..]] · วิทยาลัยอาชีวศึกษาต้นทาง ปวส. (เครือข่ายเทียบโอน): [[..]] · ผู้ผลิตยานยนต์/พลังงาน (ความร่วมมือครุภัณฑ์และอาจารย์พิเศษ): [[..]]"],
+   ["comp","P.2ก สภาพแวดล้อมด้านการแข่งขันและคู่เทียบ","คู่แข่งและคู่เทียบ: หลักสูตรวิศวกรรมเครื่องกลในกลุ่ม มทร. 9 แห่ง และสถาบันเอกชนที่เปิดเทียบโอน/ภาคพิเศษ · ข้อมูลเปรียบเทียบที่ใช้: จำนวนผู้สมัคร อัตราคงอยู่ อัตราสอบ กว. ภาวะการมีงานทำ: [[..]]"],
+   ["chal","P.2ข ความท้าทายและความได้เปรียบเชิงกลยุทธ์","ความท้าทาย: "+[...SWOT0.W.slice(0,2),...SWOT0.T.slice(0,2)].map(x=>String(x).split(/[(:]/)[0].trim()).join(" · ")+" | ความได้เปรียบ: "+SWOT0.S.slice(0,3).map(x=>String(x).split(/[(:]/)[0].trim()).join(" · ")],
+   ["imp","P.2ค ระบบการปรับปรุงผลการดำเนินการ","วงจร PDCA ระดับรายวิชา (มคอ.3/5) และระดับหลักสูตร (มคอ.7) · ประเมินตนเองตามเกณฑ์ AUN-QA (ฉ1) · ตรวจเกณฑ์อัตโนมัติในแพลตฟอร์ม (ก6) · ทบทวนหลักสูตรทุก 5 ปี"]]}
+function edpexTrend(vals,dir){const v=vals.filter(x=>x!=null&&x!==""&&!isNaN(+x)).map(Number);if(v.length<2)return "";const a=v[v.length-2],b=v[v.length-1];if(a===b)return '<span class="muted" title="คงที่">→</span>';const good=(b>a)===(dir!=="down");return `<span style="color:var(${good?"--pass":"--fail"})" title="${good?"ดีขึ้น":"แย่ลง"}">${b>a?"↑":"↓"}</span>`}
+function edpexKpis(){const D=edpexDoc();return [...EDPEX_KPI0.map(k=>({id:k[0],it:k[1],t:k[2],u:k[3],dir:k[4],src0:k[5]})),...(D.kadd||[]).map((k,i)=>({id:"x"+i,it:k.it||"7.1",t:k.t||"",u:k.u||"",dir:k.dir||"up",src0:"",add:i}))]}
+function viewEdpex(){const D=edpexDoc(),ed=state.canWrite?"":"disabled",it=D.items||{},pf=D.prof||{},KP=D.kpi||{};
+  const stOf=r=>(it[r[0]]&&it[r[0]].st)||r[6];
+  const cnt=k=>EDPEX_ITEMS.filter(r=>stOf(r)===k).length;const pts=k=>EDPEX_ITEMS.filter(r=>stOf(r)===k).reduce((a,r)=>a+r[3],0);
+  const draft=edpexProfDraft();const pfDone=draft.filter(([k])=>(pf[k]||"").trim()).length;
+  const segs=state.edpexSeg||"all";
+  const K=edpexKpis();
+  // ความครบ LeTCI ต่อ KPI: Le = มีค่าปีล่าสุด · T = มีอย่างน้อย 3 ปี · C = มีคู่เทียบ · I = มีค่าเป้าหมาย (เชื่อมกลยุทธ์)
+  const kv=(k,s,y)=>{const x=((KP[k.id]||{}).v||{})[s+"|"+y];return x!=null&&x!==""?x:edpexAuto(k.id,s,y)};
+  const letci=k=>{const s=EDPEX_SEG.map(x=>x[0]);const any=y=>s.some(g=>kv(k,g,y)!=null)||((KP[k.id]||{}).v||{})["all|"+y];const L=!!any(EDPEX_YEARS[EDPEX_YEARS.length-1]);const T=EDPEX_YEARS.filter(y=>any(y)).length>=3;const C=!!((KP[k.id]||{}).cmp);const I=!!((KP[k.id]||{}).tg);return {L,T,C,I,n:[L,T,C,I].filter(Boolean).length}};
+  const kDone=K.filter(k=>letci(k).n===4).length;
+  const badge=(on,l,ti)=>`<span class="pill${on?"":" warn"}" title="${ti}" style="${on?"":"opacity:.55"}">${l}</span>`;
+  const sel=(code,v)=>`<select data-edpexst="${code}" ${ed} aria-label="สถานะ ${code}">${EDPEX_ST.map(([k,l])=>`<option value="${k}" ${v===k?"selected":""}>${l}</option>`).join("")}</select>`;
+  const head=`<p class="lead">เตรียมข้อมูลของหลักสูตรสำหรับรายงาน EdPEx ของคณะและมหาวิทยาลัย ตาม${EDPEX_VER} (ปรับจาก Baldrige Excellence Framework 2023–2024) EdPEx ประเมินทั้งองค์กร หลักสูตรเป็นผู้ส่งข้อมูลป้อน 3 ส่วน: โปรไฟล์หลักสูตร ตารางโยงเกณฑ์กับหลักฐาน และชุดตัวชี้วัดผลลัพธ์ (หมวด 7 คิดเป็น 450 จาก 1,000 คะแนน)</p>
+   <div class="sum"><div class="panel"><span class="muted small">โปรไฟล์ที่ยืนยันแล้ว</span><span class="big num">${pfDone}/${draft.length}</span></div>
+   <div class="panel"><span class="muted small">หัวข้อเกณฑ์ มีแล้ว · บางส่วน · ยังไม่มี</span><span class="big num">${cnt("ok")} · ${cnt("partial")} · ${cnt("gap")}</span><span class="muted small">คะแนนในหัวข้อที่ยังไม่มี ${pts("gap")} คะแนน</span></div>
+   <div class="panel"><span class="muted small">KPI ที่ครบ LeTCI</span><span class="big num">${kDone}/${K.length}</span></div></div>
+   <div class="row" style="margin:8px 0 14px;gap:8px"><a class="small" href="#edpexP">1. โปรไฟล์หลักสูตร</a><a class="small" href="#edpexM">2. ตารางโยงเกณฑ์</a><a class="small" href="#edpexK">3. ชุด KPI ผลลัพธ์</a><button class="sm" data-edpexprint="1">พิมพ์ / บันทึก PDF</button>${state.canWrite?"":'<span class="muted small">เข้าสู่ระบบด้วยบัญชีกรรมการหลักสูตรเพื่อแก้ไข</span>'}</div>`;
+  const prof=`<section class="panel" id="edpexP"><h2>1. โปรไฟล์หลักสูตร (Organizational Profile P.1–P.2)</h2><p class="small muted">ช่องว่างแสดงร่างที่ระบบสรุปจากข้อมูลในแพลตฟอร์ม กด "ใช้ร่างนี้" แล้วแก้ไขเพิ่ม ข้อความ [[..]] คือข้อมูลที่ต้องกรอก ช่องที่บันทึกแล้วถือว่ายืนยันแล้ว</p>
+   ${draft.map(([k,t,dv])=>{const v=pf[k]||"";return `<div style="margin:10px 0"><div class="row" style="justify-content:space-between;gap:8px"><b class="small">${esc(t)}</b>${state.canWrite&&!v?`<button class="sm" data-edpexdraft="${k}">ใช้ร่างนี้</button>`:""}</div>
+    <textarea data-edpexprof="${k}" ${ed} rows="3" style="width:100%" placeholder="ยังไม่ได้ยืนยัน · กด ใช้ร่างนี้ หรือพิมพ์เอง" aria-label="${esc(t)}">${esc(v)}</textarea>${v?"":`<div class="small muted">ร่าง: ${autoLink(dv)}</div>`}</div>`}).join("")}</section>`;
+  const map=`<section class="panel" id="edpexM"><h2>2. ตารางโยงเกณฑ์ EdPEx กับหลักฐานของหลักสูตร</h2><p class="small muted">สถานะเริ่มต้นมาจากการประเมินเบื้องต้น ปรับได้ · ช่อง "สิ่งที่ต้องทำ" แก้ไขได้ · ใส่ผู้รับผิดชอบและกำหนดเสร็จเพื่อติดตามงาน</p>
+   <div class="scroll"><table><tr><th>ข้อ</th><th>หัวข้อ</th><th class="r">คะแนน</th><th>หลักฐานที่มีในแพลตฟอร์ม</th><th>สถานะ</th><th style="min-width:220px">สิ่งที่ต้องทำ</th><th>ผู้รับผิดชอบ</th><th>กำหนดเสร็จ</th></tr>
+   ${EDPEX_ITEMS.map(r=>{const x=it[r[0]]||{};const st=stOf(r);return `<tr><td class="num"><b>${r[0]}</b></td><td>${esc(r[1])}<div class="muted small" lang="en">${esc(r[2])}</div></td><td class="r num">${r[3]||"–"}</td><td class="small">${autoLink(r[5])}</td><td>${sel(r[0],st)}</td>
+     <td><textarea data-edpexit="${r[0]}:todo" ${ed} rows="3" style="width:100%" aria-label="สิ่งที่ต้องทำ ${r[0]}">${esc(x.todo!=null?x.todo:r[7])}</textarea></td><td><input data-edpexit="${r[0]}:own" ${ed} value="${esc(x.own||"")}" style="width:120px" aria-label="ผู้รับผิดชอบ ${r[0]}"></td><td><input type="date" data-edpexit="${r[0]}:due" ${ed} value="${esc(x.due||"")}" aria-label="กำหนดเสร็จ ${r[0]}"></td></tr>`}).join("")}</table></div></section>`;
+  const segSel=`<div class="seg" role="group" aria-label="กลุ่มผู้เรียน">${[["all","ทุกกลุ่มรวม"],...EDPEX_SEG].map(([k,l])=>`<button data-edpexseg="${k}" aria-pressed="${segs===k}" class="${segs===k?"on":""}">${esc(l)}</button>`).join("")}</div>`;
+  const sg=segs;
+  const kpi=`<section class="panel" id="edpexK"><h2>3. ชุด KPI ผลลัพธ์ (หมวด 7) · ระดับ แนวโน้ม คู่เทียบ การเชื่อมโยง (LeTCI)</h2>
+   <p class="small muted">กรอกค่าย้อนหลัง 5 ปี (ใช้ข้อมูลหลักสูตร 2566 เป็นฐานแนวโน้มจนกว่าหลักสูตร 2571 จะมีผล) แยกตามกลุ่มผู้เรียน · ช่องสีจางคือค่าที่ดึงจากระบบทะเบียนอัตโนมัติ (พิมพ์ทับได้) · Le = มีค่าปีล่าสุด · T = มีอย่างน้อย 3 ปี · C = มีค่าคู่เทียบ · I = มีค่าเป้าหมายที่เชื่อมกลยุทธ์</p>
+   <div class="row" style="margin-bottom:8px">${segSel}</div>
+   <div class="scroll"><table><tr><th>ข้อ</th><th>ตัวชี้วัด</th><th>หน่วย</th>${EDPEX_YEARS.map(y=>`<th class="r">${y}</th>`).join("")}<th></th><th>เป้าหมาย</th><th>คู่เทียบ (ค่า · แหล่ง)</th><th>แหล่งข้อมูล · ผู้รับผิดชอบ</th><th>LeTCI</th></tr>
+   ${K.map(k=>{const x=KP[k.id]||{};const vals=EDPEX_YEARS.map(y=>{const own=(x.v||{})[sg+"|"+y];const au=sg==="all"?null:edpexAuto(k.id,sg,y);return {own,au,v:own!=null&&own!==""?own:au}});const lc=letci(k);
+     return `<tr><td class="num">${k.it}</td><td>${k.add!=null?`<input data-edpexkadd="${k.add}:t" ${ed} value="${esc(k.t)}" style="width:220px" aria-label="ชื่อตัวชี้วัด">`:esc(k.t)}</td><td class="small">${k.add!=null?`<input data-edpexkadd="${k.add}:u" ${ed} value="${esc(k.u)}" style="width:70px" aria-label="หน่วย">`:esc(k.u)}</td>
+      ${vals.map((o,i)=>`<td><input data-edpexv="${k.id}:${sg}|${EDPEX_YEARS[i]}" ${ed} value="${esc(o.own!=null?o.own:"")}" placeholder="${o.au!=null?esc(o.au):""}" style="width:62px;text-align:right${o.au!=null&&(o.own==null||o.own==="")?";background:var(--accent-soft)":""}" aria-label="${esc(k.t)} ${EDPEX_YEARS[i]}"></td>`).join("")}
+      <td>${edpexTrend(vals.map(o=>o.v),k.dir)}</td>
+      <td><input data-edpexk="${k.id}:tg" ${ed} value="${esc(x.tg||"")}" style="width:70px" aria-label="เป้าหมาย ${esc(k.t)}"></td>
+      <td><input data-edpexk="${k.id}:cmp" ${ed} value="${esc(x.cmp||"")}" style="width:150px" placeholder="เช่น 78 · มทร.ธัญบุรี 2568" aria-label="คู่เทียบ ${esc(k.t)}"></td>
+      <td><input data-edpexk="${k.id}:src" ${ed} value="${esc(x.src!=null?x.src:k.src0)}" style="width:150px" aria-label="แหล่งข้อมูล ${esc(k.t)}"></td>
+      <td style="white-space:nowrap">${badge(lc.L,"Le","มีค่าปีล่าสุด")}${badge(lc.T,"T","มีข้อมูลอย่างน้อย 3 ปี")}${badge(lc.C,"C","มีคู่เทียบ")}${badge(lc.I,"I","มีค่าเป้าหมาย")}</td></tr>`}).join("")}</table></div>
+   ${state.canWrite?`<div class="row" style="margin-top:8px"><button class="sm" data-edpexadd="1">+ เพิ่มตัวชี้วัด</button></div>`:""}
+   <p class="small muted">ข้อมูลรับเข้าและอัตราคงอยู่ดึงจากระบบทะเบียน ณ พ.ย. 2569 (ชุดเดียวกับเล่ม มคอ.2 หมวด 1) · ภาคสมทบปีการศึกษา 2566–2569 มีเฉพาะจำนวนที่กำลังศึกษา จึงคำนวณอัตราคงอยู่ไม่ได้</p></section>`;
+  return head+prof+map+kpi}
+document.addEventListener("input",e=>{const t=e.target,d=t.dataset||{};if(!(d.edpexprof||d.edpexit||d.edpexv||d.edpexk||d.edpexkadd))return;if(!state.canWrite)return;
+  edpexMut(D=>{if(d.edpexprof)D.prof[d.edpexprof]=t.value;
+   else if(d.edpexit){const [c,f]=d.edpexit.split(":");(D.items[c]=D.items[c]||{})[f]=t.value}
+   else if(d.edpexv){const i=d.edpexv.indexOf(":"),id=d.edpexv.slice(0,i),key=d.edpexv.slice(i+1);const x=D.kpi[id]=D.kpi[id]||{};x.v=x.v||{};if(t.value==="")delete x.v[key];else x.v[key]=t.value}
+   else if(d.edpexk){const [id,f]=d.edpexk.split(":");(D.kpi[id]=D.kpi[id]||{})[f]=t.value}
+   else if(d.edpexkadd){const [i,f]=d.edpexkadd.split(":");if(D.kadd[+i])D.kadd[+i][f]=t.value}})});
+document.addEventListener("change",e=>{const t=e.target,d=t.dataset||{};if(!d.edpexst||!state.canWrite)return;edpexMut(D=>{(D.items[d.edpexst]=D.items[d.edpexst]||{}).st=t.value});render()});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-edpexdraft],[data-edpexseg],[data-edpexadd],[data-edpexprint]");if(!b)return;const d=b.dataset;
+  if(d.edpexseg){state.edpexSeg=d.edpexseg;render();return}
+  if(d.edpexprint){edpexPrint();return}
+  if(!state.canWrite)return;
+  if(d.edpexdraft){const v=(edpexProfDraft().find(x=>x[0]===d.edpexdraft)||[])[2]||"";edpexMut(D=>{D.prof[d.edpexdraft]=v});render();return}
+  if(d.edpexadd){edpexMut(D=>{D.kadd.push({it:"7.1",t:"ตัวชี้วัดใหม่",u:"",dir:"up"})});render()}});
+async function edpexPrint(){const D=edpexDoc(),pf=D.prof||{},it=D.items||{},KP=D.kpi||{};const stL=Object.fromEntries(EDPEX_ST);
+  const T=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+  const prof=edpexProfDraft().map(([k,t,dv])=>[esc(t),esc(pf[k]||dv)]);
+  const items=EDPEX_ITEMS.map(r=>{const x=it[r[0]]||{};return [r[0],esc(r[1]),r[3]||"–",esc(r[5]),stL[x.st||r[6]],esc(x.todo!=null?x.todo:r[7]),esc(x.own||""),esc(x.due||"")]});
+  const kpis=edpexKpis().map(k=>{const x=KP[k.id]||{};return [k.it,esc(k.t),esc(k.u),...EDPEX_YEARS.map(y=>{const o=(x.v||{})["all|"+y];if(o!=null&&o!=="")return esc(o);const s=EDPEX_SEG.map(([g])=>{const v=(x.v||{})[g+"|"+y]??edpexAuto(k.id,g,y);return v!=null&&v!==""?g+" "+v:""}).filter(Boolean);return esc(s.join(" / "))}),esc(x.tg||""),esc(x.cmp||"")]});
+  await printHtmlDoc(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>ข้อมูล EdPEx หลักสูตรวิศวกรรมเครื่องกล 2571</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&display=swap" rel="stylesheet"><style>@page{size:A4 landscape;margin:10mm}body{font-family:Sarabun,sans-serif;font-size:11px;color:#111}h1{font-size:16px;margin:0 0 4px}h2{font-size:13px;margin:14px 0 6px}table{border-collapse:collapse;width:100%;margin-bottom:6px}th,td{border:1px solid #444;padding:3px 5px;vertical-align:top;text-align:left}th{background:#eee}tr{break-inside:avoid}</style></head><body>
+   <h1>ข้อมูลหลักสูตรสำหรับรายงาน EdPEx · หลักสูตรวิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมเครื่องกล (หลักสูตรปรับปรุง พ.ศ. 2571)</h1><div>${EDPEX_VER} · พิมพ์ ${new Date().toLocaleDateString("th-TH")}</div>
+   <h2>1. โปรไฟล์หลักสูตร</h2>${T(["หัวข้อ","รายละเอียด"],prof)}
+   <h2>2. ตารางโยงเกณฑ์กับหลักฐาน</h2>${T(["ข้อ","หัวข้อ","คะแนน","หลักฐานที่มี","สถานะ","สิ่งที่ต้องทำ","ผู้รับผิดชอบ","กำหนดเสร็จ"],items)}
+   <h2>3. ชุด KPI ผลลัพธ์ (M6 = แผน ก. · PVS = แผน ข. · SMB = แผน ค.)</h2>${T(["ข้อ","ตัวชี้วัด","หน่วย",...EDPEX_YEARS,"เป้าหมาย","คู่เทียบ"],kpis)}</body></html>`)}
+
 const NAV={design:{t:"ออกแบบหลักสูตร",s:"ช่วงร่างและเสนอ",tabs:[["needs","ก1","ที่มาของ PLO"],["plo","ก2","PLO · Sub-PLO · YLO"],["clo","ก3","CLO รายวิชา (ผู้สอน)"],["map","ก4","Curriculum Mapping"],["plan","ก5","โครงสร้างและแผนการเรียน"],["check","ก6","ตรวจเกณฑ์"]]},
   manage:{t:"บริหารหลักสูตร",s:"ทุกภาคเรียน",tabs:[["struct","ข1","โครงสร้างหลักสูตรและอาจารย์"],["load","ข2","ภาระสอน"],["timetable","ข3","ตารางสอน"],["cv","ข4","ประวัติอาจารย์และผลงาน"],["transition","ข5","แผนเปลี่ยนผ่านหลักสูตร"],["lab","ข6","ห้องปฏิบัติการและครุภัณฑ์"]]},
   book:{t:"เอกสารหลักสูตรและการรับรอง",s:"มทร.กรุงเทพ · สป.อว. · สภาวิศวกร",tabs:[["book","ค1","รายละเอียดหลักสูตร (มคอ.2)"],["sd","ค2","Self-Declaration (สภาวิศวกร)"],["tabee","ค3","ความพร้อม TABEE"],["review","ค4","ผลการตรวจเอกสาร"]]},
-  qa:{t:"ประกันคุณภาพ AUN-QA",s:"หลักสูตร 2566 · ปีการศึกษา 2569",tabs:[["aun","ฉ1","ประเมินตนเองตามเกณฑ์ AUN-QA v4.0"]]},
+  qa:{t:"ประกันคุณภาพ AUN-QA · EdPEx",s:"AUN-QA (หลักสูตร 2566) · EdPEx",tabs:[["aun","ฉ1","ประเมินตนเองตามเกณฑ์ AUN-QA v4.0"],["edpex","ฉ2","เตรียมข้อมูล EdPEx"]]},
   ref:{t:"กฎหมายและระเบียบ",s:"คลังอ้างอิง",tabs:[["regs","จ1","กฎหมาย ระเบียบ และประกาศ"]]},
   admin:{t:"ผู้ดูแลระบบ",s:"เฉพาะกรรมการหลักสูตร",adminOnly:true,tabs:[["monitor","ง1","ติดตามการเข้าระบบและการกรอก CLO"]]}};
-const VIEWS={review:viewReview,tabee:viewTabee,sd:viewSd,lab:viewLab,regs:viewRegs,transition:viewTransition,cv:viewCv,monitor:viewMonitor,survey:viewSurvey,struct:viewStruct,needs:viewNeeds,plo:viewPlo,clo:viewClo,map:viewMap,plan:viewPlan,check:viewCheck,load:viewLoad,timetable:viewTimetable,book:viewBook,aun:viewAun};
+const VIEWS={review:viewReview,tabee:viewTabee,sd:viewSd,lab:viewLab,regs:viewRegs,transition:viewTransition,cv:viewCv,monitor:viewMonitor,survey:viewSurvey,struct:viewStruct,needs:viewNeeds,plo:viewPlo,clo:viewClo,map:viewMap,plan:viewPlan,check:viewCheck,load:viewLoad,timetable:viewTimetable,book:viewBook,aun:viewAun,edpex:viewEdpex};
 function tblock(){const el=document.getElementById("tblock");if(!el)return;let tot="";try{tot=Math.min(...Object.keys(TRACKS).map(t=>sumCr(trackCourses(t))))}catch(e){}
   el.innerHTML=`<div><small>หลักสูตรปรับปรุง</small><b>พ.ศ. 2571</b></div><div><small>หน่วยกิตรวม</small><b>${tot||"–"}</b></div><div><small>แขนงวิชา</small><b>${Object.keys(TRACKS).length}</b></div><div><small>เปิดสอน</small><b>1/2571</b></div>`}
 function render(){
@@ -5311,6 +5451,7 @@ const withTO=(p,ms,st)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(
   db.doc("program/bookedit").onSnapshot(s=>{const d=s.exists&&s.data();if(!d&&state.bookEdit&&(state.bookEdit.logo||Object.keys(state.bookEdit.html||{}).length||Object.keys(state.bookEdit.f||{}).length))return;state.bookEdit=d?{logo:d.logo||"",logoH:d.logoH,f:d.f||{},html:d.html||{}}:null;softRender()},err);
   db.doc("program/bookfmt").onSnapshot(s=>{const d=s.exists&&s.data();state.bookFmt=d?{font:d.font,body:d.body,table:d.table,line:d.line,mL:d.mL,mR:d.mR,mT:d.mT,mB:d.mB,pAfter:d.pAfter,hBefore:d.hBefore,cGap:d.cGap,sec:d.sec||{}}:null;softRender()},err);
   db.doc("program/aunqalinks").onSnapshot(s=>{const d=s.exists&&s.data();if(d)state.aunLinks={lib:d.lib||[],book:d.book||{}};softRender()},err);
+  db.doc("program/edpex").onSnapshot(s=>{const d=s.exists&&s.data();if(d)state.edpex={prof:d.prof||{},items:d.items||{},kpi:d.kpi||{},kadd:d.kadd||[]};softRender()},err);
   [1,2,3,4,5,6,7,8].forEach(n=>db.doc("program/aunqa"+n).onSnapshot(s=>{const d=s.exists&&s.data();if(d){state.aun=state.aun||{};state.aun[n]={s:d.s||{}}}softRender()},err));
   db.doc("program/bookplan").onSnapshot(s=>{const d=s.exists&&s.data();state.bookPlan=d?{deadline:d.deadline,review:d.review,council:d.council||"",note:d.note}:null;softRender()},err);
   db.doc("program/bookcheck").onSnapshot(s=>{const d=s.exists&&s.data();const m={...(d||{})};delete m.updatedAt;state.bookCheck=m;softRender()},err);
