@@ -867,7 +867,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 3 ธ.ค. 2569 (17:00)";
+const APP_VER="รุ่น 3 ธ.ค. 2569 (17:30)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -1791,7 +1791,7 @@ function viewBook(){
    <div class="cd-col"><span class="small muted">ตรวจแล้ว</span><span class="cd-mid">${done} / ${BOOK_SECS.length} ส่วน</span><div class="bar"><i style="width:${Math.round(done/BOOK_SECS.length*100)}%"></i></div></div>
    ${adm?`<details class="cd-edit"><summary class="small">ตั้งเวลา</summary><div class="fl"><label class="small">กำหนดส่งเล่ม <input type="datetime-local" id="bpDl" value="${esc(plan.deadline)}"></label><label class="small">วันวิพากษ์ <input type="datetime-local" id="bpRv" value="${esc(plan.review)}"></label><label class="small">วันเสนอสภาวิชาการ <input type="datetime-local" id="bpCn" value="${esc(plan.council||"")}"></label><button class="sm primary" id="bpSave">บันทึก</button></div></details>`:""}
    ${cd.late?"":`<div class="small muted" style="grid-column:1/-1">${esc(plan.note)}</div>`}</section>
-  <section class="panel"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h2 style="margin:0">ตัวอย่างเล่มรายส่วน</h2>
+  <section class="panel"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><div class="row" style="gap:10px;align-items:center"><h2 style="margin:0">ตัวอย่างเล่ม</h2><div class="seg" role="group" aria-label="รูปแบบการดูเล่ม"><button aria-pressed="true">ดูรายส่วน</button><button id="bkAllNav" aria-pressed="false" title="ดูทุกส่วนต่อกันพร้อมสารบัญนำทางและเลขหน้า">ดูทั้งเล่ม</button></div></div>
    <div class="row bk-tools" style="gap:6px;flex-wrap:wrap">
     <label class="ctl">ฟอนต์ <select id="bfFont" ${adm?"":"disabled"}>${BOOK_FONTS.map(([v,t])=>`<option value="${v}" ${fmt.font===v?"selected":""}>${t}</option>`).join("")}</select></label>
     <label class="ctl">เนื้อหา <select id="bfBody" ${adm?"":"disabled"}>${[14,15,16,17,18].map(v=>`<option ${fmt.body==v?"selected":""}>${v}</option>`).join("")}</select> pt</label>
@@ -2081,32 +2081,50 @@ const PDF_CDN={h2c:"https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/htm
 async function bookAssemble(all){
   const secs=all?BOOK_SECS.map(([k])=>k):[state.bookSec||"cover"];let pages=[];const slots=[];
   const tmap=secs.includes("toc")?await computeTocPages():null;let no=0;
-  for(const k of secs){const nf=BK_NOFOOT.includes(k);const fk=bookFmt(k);
+  const secPg={};
+  for(const k of secs){const nf=BK_NOFOOT.includes(k);const fk=bookFmt(k);if(all)pages.push(`<div class="bka-anchor" data-sec="${k}" id="bka-${k}"></div>`);secPg[k]=nf?null:no+1;
     if(bkdUse(k)){const n=await bkdPageCount(k);if(!nf)no+=n;slots.push(k);pages.push(`<div class="bkd-slot" data-sec="${k}"></div>`);continue}
     pages=pages.concat((await paginateHtml(k==="toc"?fillToc(bookSecFinal(k),tmap):bookSecFinal(k),fk)).map(p=>pageHtml(p,nf?0:++no,0,fk,nf)))}
-  return {pages,slots}}
+  return {pages,slots,secPg}}
 const BKALL_CSS=`#bkAll{position:fixed;inset:0;z-index:1000;background:#5b6470;display:flex;flex-direction:column}
 #bkAll .bka-bar{font-family:var(--sans);font-size:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:var(--panel,#fff);color:var(--ink,#000);border-bottom:1px solid var(--line,#ccc)}
 #bkAll .bka-bar b{font-size:15px;margin-right:6px}#bkAll .bka-bar button{font:inherit;font-size:13px;padding:5px 12px;border-radius:7px;border:1px solid var(--line,#ccc);background:var(--panel,#fff);color:var(--ink,#000);cursor:pointer}#bkAll .bka-bar button.primary{background:var(--accent,#8b1e2d);border-color:var(--accent,#8b1e2d);color:var(--accent-ink,#fff)}#bkAll .bka-bar button:disabled{opacity:.55;cursor:default}#bkAll select{font:inherit}#bkAll .bka-info{font-size:13px;color:var(--muted,#555);flex:1;min-width:200px}
 #bkAll .bka-prog{height:4px;background:var(--soft,#eee);flex-basis:100%;border-radius:2px;overflow:hidden;display:none}#bkAll .bka-prog i{display:block;height:100%;width:0;background:var(--accent,#8b1e2d);transition:width .2s}
 #bkAll .bka-scroll{flex:1;overflow:auto;padding:18px 8px}#bkAll .bka-pages{zoom:var(--bka-zoom,.7);margin:0 auto;width:max-content}
 #bkAll .bk-view.bka-view{max-height:none;overflow:visible;background:transparent;padding:0;border-radius:0}
-#bkAll .bk-pg{margin:0 auto 18px}`;
+#bkAll .bk-pg{margin:0 auto 18px}
+#bkAll .bka-body{flex:1;display:flex;min-height:0}#bkAll .bka-nav{width:250px;flex:none;overflow:auto;background:var(--panel,#fff);border-right:1px solid var(--line,#ccc);padding:10px 8px;font-family:var(--sans);font-size:13px}
+#bkAll .bka-nav a{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:6px;color:var(--ink,#111);text-decoration:none}#bkAll .bka-nav a:hover,#bkAll .bka-nav a:focus-visible{background:var(--soft,#eee)}#bkAll .bka-nav a.on{background:var(--accent-soft,#fde8ea);font-weight:600}#bkAll .bka-nav .pg{color:var(--muted,#666);font-variant-numeric:tabular-nums}
+#bkAll .bka-hit{outline:3px solid #f59f00;outline-offset:2px;background:#fff3bf!important;transition:background 1s}
+@media (max-width:760px){#bkAll .bka-nav{display:none}}`;
 async function bookAllOpen(src){
   src=src||{};state.msg="กำลังจัดหน้า…";render();
-  try{const fmt=bookFmt();const {pages,slots}=src.assemble?await src.assemble():await bookAssemble(true);const ttl=src.title||"เล่มหลักสูตรทั้งเล่ม";
+  try{const fmt=bookFmt();const {pages,slots,secPg}=src.assemble?await src.assemble():await bookAssemble(true);const ttl=src.title||"เล่มหลักสูตรทั้งเล่ม";
     document.getElementById("bkAll")?.remove();const ov=document.createElement("div");ov.id="bkAll";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","ตัวอย่าง"+ttl);ov.dataset.fname=src.fname||bookFileName(true);
     const z=state.bkAllZoom||0.7;
     ov.innerHTML=`<style>${BKALL_CSS}${BOOK_CSS}${PAGE_CSS}${BKD_CSS}</style><div class="bka-bar"><b>${esc(ttl)}</b><span class="bka-info" id="bkaInfo">กำลังเปิดไฟล์ Word ที่อัปโหลด…</span>
       <label class="small">ซูม <select id="bkaZoom">${[0.5,0.7,0.85,1].map(v=>`<option value="${v}" ${v==z?"selected":""}>${v*100}%</option>`).join("")}</select></label>
       <button class="sm primary" id="bkaPdf" disabled>ดาวน์โหลดไฟล์ PDF</button>${src.assemble?"":`<button class="sm" id="bkaPrint">พิมพ์</button>`}<button class="sm" id="bkaClose">ปิด</button><div class="bka-prog" id="bkaProg"><i></i></div></div>
-      <div class="bka-scroll"><div class="bka-pages" style="--bka-zoom:${z}"><div class="bk-view bka-view" style="${pgCssVars(fmt)}">${pages.join("")}</div></div></div>`;
+      <div class="bka-body">${secPg?`<nav class="bka-nav" aria-label="สารบัญเล่ม">${BOOK_SECS.map(([k,t])=>`<a href="#bka-${k}" data-bkago="${k}"><span>${esc(t)}</span><span class="pg">${secPg[k]!=null?secPg[k]:""}</span></a>`).join("")}</nav>`:""}<div class="bka-scroll"><div class="bka-pages" style="--bka-zoom:${z}"><div class="bk-view bka-view" style="${pgCssVars(fmt)}">${pages.join("")}</div></div></div></div>`;
     document.body.appendChild(ov);document.body.style.overflow="hidden";state.msg="";render();
     for(const k of slots){const el=ov.querySelector(`.bkd-slot[data-sec="${k}"]`);if(el){try{await bkdRenderInto(k,el,document.head)}catch(e){el.innerHTML=`<div class="bk-pg"><p style="padding:1in">เปิดไฟล์ Word ของส่วนนี้ไม่สำเร็จ: ${esc(e.message||String(e))}</p></div>`}}}
     const n=ov.querySelectorAll(".bk-pg, section.docx").length;
     document.getElementById("bkaInfo").textContent=`${n} หน้า · ตรวจทุกหน้าแล้วกด "ดาวน์โหลดไฟล์ PDF" ไฟล์จะบันทึกลงเครื่อง (โฟลเดอร์ดาวน์โหลด)`;
-    document.getElementById("bkaPdf").disabled=false}
+    document.getElementById("bkaPdf").disabled=false;
+    if(src.goto)bookAllGoto(src.goto.sec,src.goto.q)}
   catch(e){console.error(e);state.msg="จัดหน้าทั้งเล่มไม่สำเร็จ: "+(e&&e.message||e);render()}}
+// ไปยังส่วน/หัวข้อในเล่มทั้งเล่ม: sec = รหัสส่วน (h1–h8, apx …) · q = เลขข้อ เช่น "2.3" หรือข้อความที่ขึ้นต้นบรรทัด
+function bookAllGoto(sec,q){const ov=document.getElementById("bkAll");if(!ov)return;const a=ov.querySelector(`#bka-${sec}`);if(!a)return;
+  ov.querySelectorAll(".bka-nav a").forEach(x=>x.classList.toggle("on",x.dataset.bkago===sec));
+  let hit=null;if(q){const rx=new RegExp("^\\s*"+String(q).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?=[\\s.)]|$)");let n=a.nextElementSibling;
+    outer:while(n&&!n.classList.contains("bka-anchor")){for(const el of n.querySelectorAll("h2,h3,h4,p,td,li,div.li,div.ind")){if(rx.test(el.textContent||"")){hit=el;break outer}}n=n.nextElementSibling}}
+  const tgt=hit||a.nextElementSibling||a;tgt.scrollIntoView({block:hit?"center":"start"});
+  if(hit){hit.classList.add("bka-hit");setTimeout(()=>hit.classList.remove("bka-hit"),4000)}}
+// ลิงก์อ้างอิงเล่ม: "#bookref/<sec>/<q>" จากข้อความ เช่น "ค1 หมวดที่ 7 ข้อ 4.1" "มคอ.2 หมวด 3 ข้อ 2.3" "ภาคผนวก ก ข้อ 4"
+function bookRefParse(t){t=String(t||"");let sec=null;const m=t.match(/หมวด(?:ที่)?\s*([1-8])/);if(m)sec="h"+m[1];else if(/ภาคผนวก/.test(t))sec="apx";else if(/สารบัญ/.test(t))sec="toc";else if(/คำนำ/.test(t))sec="front";if(!sec)return null;const q=(t.match(/ข้อ\s*([0-9]+(?:\.[0-9]+)*)/)||[])[1]||"";return {sec,q}}
+function bookRefHref(t){const r=bookRefParse(t);return r?`#bookref/${r.sec}/${encodeURIComponent(r.q)}`:"#book/book"}
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="#bookref/"]');if(a){e.preventDefault();const [,sec,q]=a.getAttribute("href").split("/");bookAllOpen({goto:{sec,q:decodeURIComponent(q||"")}});return}
+  const g=e.target.closest&&e.target.closest("[data-bkago]");if(g){e.preventDefault();bookAllGoto(g.dataset.bkago,"")}});
 function bookAllClose(){document.getElementById("bkAll")?.remove();document.body.style.overflow=""}
 async function bookPdfFile(){
   const ov=document.getElementById("bkAll");if(!ov)return;const info=document.getElementById("bkaInfo"),btn=document.getElementById("bkaPdf"),prog=document.getElementById("bkaProg");
@@ -2980,7 +2998,7 @@ document.addEventListener("click",e=>{const h=e.target.closest&&e.target.closest
 // เกณฑ์อ้างอิง TABEE Accreditation Criteria, Policy and Procedure Manual (รอบ 2019–2024) ตรวจกับคู่มือฉบับปัจจุบันของสภาวิศวกรก่อนยื่น
 const TB_ST={pass:["pass","พร้อม"],warn:["warn","บางส่วน"],fail:["fail","ยังขาด"],todo:["","เตรียมนอกระบบ"]};
 const tbPill=s=>`<span class="pill ${TB_ST[s][0]}">${TB_ST[s][1]}</span>`;
-const tbEv=L=>(L||[]).map(([t,h])=>h?`<a href="${h}">${esc(t)}</a>`:esc(t)).join(" · ");
+const tbEv=L=>(L||[]).map(([t,h])=>h?`<a href="${h==="#book/book"?bookRefHref(t):h}"${h==="#book/book"?' title="เปิดเล่มทั้งเล่มที่ตำแหน่งนี้"':""}>${esc(t)}</a>`:esc(t)).join(" · ");
 function tabeeData(){
   const trs=Object.keys(TRACKS),EV=trs.map(t=>[t,evaluate(t)]),chk=state.bookCheck||{};
   const worst=a=>a.includes("fail")?"fail":a.includes("warn")?"warn":"pass";
@@ -3394,6 +3412,7 @@ document.addEventListener("keydown",e=>{if(e.target.id!=="cloQ"||e.key!=="Enter"
 
 // ---- แถบสถานะมุมขวาบน: ฉบับของหลักสูตร + การอัปเดตล่าสุด ----
 const CHANGELOG=[
+ ["3 ธ.ค. 2569 (17:30)","ค1 ดูเล่ม 2 แบบ: ดูรายส่วน (แบบเดิม) และดูทั้งเล่ม พร้อมสารบัญนำทางและเลขหน้าเริ่มของแต่ละหมวด · ข้อความอ้างอิงเล่มในเอกสารรับรอง (ค2 ค3 ฉ1 ฉ2 ฯลฯ) เช่น \"ค1 หมวดที่ 7\" \"มคอ.2 หมวด 3 ข้อ 2.3\" กดแล้วเปิดเล่มทั้งเล่มตรงหมวดและข้อนั้น พร้อมไฮไลต์"],
  ["3 ธ.ค. 2569 (17:00)","ข4 ใบอนุญาต กว. จัดเป็นแถวที่ตัดบรรทัดเองตามความกว้างจอ ไม่ต้องเลื่อนซ้ายขวา · วันหมดอายุ วัน เดือน ปี พ.ศ."],
  ["3 ธ.ค. 2569 (16:45)","ข4 วันหมดอายุใบอนุญาต กว. เลือกเป็น วัน / เดือน / ปี พ.ศ."],
  ["3 ธ.ค. 2569 (16:30)","ข4 ใบอนุญาต กว. เป็นรายการ กด + เพิ่มใบอนุญาตได้หลายใบ (หลายสาขา/ระดับ) · ค3 นับจำนวนอาจารย์และจำนวนใบ"],
@@ -4710,8 +4729,9 @@ const NAV_CODE=()=>{const m={};Object.entries(NAV).forEach(([g,v])=>(v.tabs||[])
 function autoLink(text){const t=String(text||"");if(!t)return"";const nav=NAV_CODE();
   const codes=REGS.flatMap(r=>(r.codes||[]).map(c=>[c,r.id])).sort((a,b)=>b[0].length-a[0].length);
   const rx=c=>c.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-  const re=new RegExp("(https?:\\/\\/[^\\s<>\"]+|(?:[a-z0-9-]+\\.)+(?:ac\\.th|go\\.th|or\\.th|com|org|net)(?:\\/[^\\s<>\"·,)]*)?)"+(codes.length?"|("+codes.map(c=>rx(c[0])).join("|")+")":"")+"|((?<![ก-๙A-Za-z0-9])(?:"+Object.keys(nav).map(rx).join("|")+")(?![0-9]))","gi");
-  let out="",last=0;t.replace(re,(m,u,c,n,off)=>{out+=esc(t.slice(last,off));last=off+m.length;
+  const re=new RegExp("(https?:\\/\\/[^\\s<>\"]+|(?:[a-z0-9-]+\\.)+(?:ac\\.th|go\\.th|or\\.th|com|org|net)(?:\\/[^\\s<>\"·,)]*)?)"+(codes.length?"|("+codes.map(c=>rx(c[0])).join("|")+")":"")+"|((?:ค1\\s|มคอ\\.2\\s|เล่ม(?:หลักสูตร|\\sมคอ\\.2)?\\s?)?(?:หมวด(?:ที่)?\\s?[1-8]|ภาคผนวก\\s?[ก-ฮ]?)(?:\\sข้อ\\s?[0-9]+(?:\\.[0-9]+)*)?)"+"|((?<![ก-๙A-Za-z0-9])(?:"+Object.keys(nav).map(rx).join("|")+")(?![0-9]))","gi");
+  let out="",last=0;t.replace(re,(m,u,c,bk,n,off)=>{out+=esc(t.slice(last,off));last=off+m.length;
+    if(bk){out+=`<a href="${bookRefHref(bk)}" title="เปิดเล่มทั้งเล่มที่ตำแหน่งนี้">${esc(bk)}</a>`;return m}
     if(u){const href=/^https?:/i.test(u)?u:"https://"+u;out+=`<a href="${esc(href)}" target="_blank" rel="noopener">${esc(u)}</a>`}
     else if(c){const hit=codes.find(x=>x[0].toLowerCase()===c.toLowerCase());out+=`<a href="#" data-refopen="${esc(hit[1])}" style="text-decoration:underline" title="เปิดเอกสาร">${esc(c)}</a>`}
     else if(n){out+=`<a href="#${esc(nav[n]||"")}">${esc(n)}</a>`}return m});
@@ -5321,7 +5341,7 @@ document.addEventListener("click",async e=>{
   else if(d.bksec){state.bookSec=d.bksec;state.bookEditing=null;state.bookDirect=null;const y=window.scrollY;render();window.scrollTo(0,y)}
   else if(b.id==="bkPrint"){bookPrint(false)}
   else if(b.id==="bkPdf"||b.id==="bkPdfAll"){bookPrint(b.id==="bkPdfAll")}
-  else if(b.id==="bkAllView"){bookAllOpen()}
+  else if(b.id==="bkAllView"||t.id==="bkAllNav"){bookAllOpen()}
   else if(b.id==="bkPdfClose"){state.bookPdf=null;render()}
   else if(b.id==="bfReset"){if(!confirm("คืนค่ารูปแบบทุกส่วนตามแบบฟอร์ม?"))return;await saveFmtAll({...BOOK_FMT0,cGap:bookFmtAll().cGap,sec:{}})}
   else if(b.id==="bfSecAll"){const s=state.bookSec,f=bookFmtAll(),cur=bookFmt(s);await saveFmtAll({...cur,cGap:f.cGap,sec:{}},"รูปแบบเล่ม")}
