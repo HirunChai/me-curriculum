@@ -867,7 +867,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 4 ธ.ค. 2569 (05:00)";
+const APP_VER="รุ่น 4 ธ.ค. 2569 (05:30)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -2609,6 +2609,7 @@ function viewMap(){
   ${ca.wide.length?`<p class="small" style="color:var(--warn)">วิชาที่โยงมากกว่า 4 PLO อาจประเมินได้ไม่ลึก: ${ca.wide.map(c=>c.code).join(", ")}</p>`:""}</section>
   ${mappingGrouped()}
   ${ksecPanel()}
+  ${allKsecPanel()}
   ${svcPloPanel()}
   <section class="panel"><h2>Sub-PLO × รายวิชาที่รองรับ</h2><div class="scroll"><table><tr><th>Sub-PLO</th><th>ผลลัพธ์</th><th>รายวิชา (ระดับ)</th></tr>${SUBS.map(s=>`<tr><td><span class="code">${s.code}</span></td><td class="small">${esc(s.t)}</td><td>${ca.subCov[s.code].length?ca.subCov[s.code].map(x=>`<span class="tag">${esc(x.c.code)} ${x.lv}</span>`).join(""):pill("warn","ยังไม่มี CLO")}</td></tr>`).join("")}</table></div></section>`;
 }
@@ -2727,6 +2728,24 @@ function svcKsecHtml(book){const plos=PLOS,cols=plos.length*4;
 function svcCloRows(){return SERVICE.flatMap(c=>c.clos.map((x,i)=>{const ss=svcSubs(c)[i];return [i?"":c.code+" "+c.th,`CLO${i+1} ${x[0]}`,x[1],ss.join(", ")||"-",[...new Set(ss.map(s=>{const sb=subOf(s);return sb?"PLO"+sb.plo+" ("+sb.dom+")":""}).filter(Boolean))].join(", ")||"-",x[2]]}))}
 const SVC_NOTE="● = CLO ของรายวิชารับผิดชอบ Sub-PLO ในด้านนั้น · ตัวเอียง = ร่างที่สาขาเทียบกับ PLO ของหลักสูตรวิศวกรรมเครื่องกล ต้องยืนยันกับหลักสูตรผู้เรียน · 4-000-101 เป็นวิชาพื้นฐานร่วมของคณะ รับผิดชอบ PLO2 ตามบันทึก วช.041";
 function svcPloBookHtml(){return `<p class="li"><b>ตารางแสดงความรับผิดชอบต่อผลลัพธ์การเรียนรู้ (PLOs) ของรายวิชาที่สาขาเปิดสอนให้นักศึกษาต่างสาขา</b></p>${svcKsecHtml(true)}${bkT(svcCloRows(),["รายวิชา","ผลลัพธ์การเรียนรู้ระดับรายวิชา (CLO)","Bloom","Sub-PLO","PLO (ด้าน)","การประเมิน"],{w:"100%",cw:["17%","37%","10%","10%","12%","14%"]})}<p class="small-note">${SVC_NOTE}</p>`}
+// ---- ตาราง PLOs × KSEC ของทุกรายวิชาตามโครงสร้างหลักสูตร (รูปแบบเดียวกับตารางรายวิชาที่สอนให้สาขาอื่น) ----
+function allKsecGroups(){const T=Object.keys(TRACKS);const seen=new Set();const pick=f=>{const L=[];T.forEach(t=>trackCourses(t).forEach(c=>{if(f(c,t)&&!seen.has(c.code)&&!(c.fl&&c.fl.slot)&&!/^(GE|FREE|TE)-/.test(c.code)){seen.add(c.code);L.push(c)}}));return L.sort((a,b)=>a.code.localeCompare(b.code))};
+  const G=[["หมวดวิชาศึกษาทั่วไป",pick(c=>c.g==="GE")],["หมวดวิชาเฉพาะ · พื้นฐานวิชาชีพ: คณิตศาสตร์และวิทยาศาสตร์",pick(c=>c.g==="MS")],["หมวดวิชาเฉพาะ · พื้นฐานวิชาชีพ: พื้นฐานทางวิศวกรรม",pick(c=>c.g==="EB")],["หมวดวิชาเฉพาะ · วิชาชีพบังคับ (แกนร่วม)",pick(c=>c.g==="CORE")]];
+  T.forEach(t=>G.push(["หมวดวิชาเฉพาะ · วิชาบังคับแขนง"+TRACKS[t],pick((c,tt)=>c.g==="TR"&&tt===t)]));
+  G.push(["หมวดวิชาเฉพาะ · กลุ่มวิชาเสริมสร้างประสบการณ์ในวิชาชีพ",pick(c=>c.g==="EXP")]);
+  G.push(["หมวดวิชาเฉพาะ · วิชาชีพเลือก",pick(c=>c.g==="TE")]);
+  return G.filter(g=>g[1].length)}
+function allKsecPanel(){const plos=PLOS,G=allKsecGroups(),ncol=3+plos.length*4;const tot={};
+  const th=`<thead><tr><th rowspan="2">รหัสวิชา</th><th rowspan="2">รายวิชา</th><th rowspan="2" class="c">หน่วยกิต</th>${plos.map(p=>`<th colspan="4" class="c">PLO ${p.n}</th>`).join("")}</tr><tr>${plos.map(()=>KSEC.map(d=>`<th class="c ks">${d}</th>`).join("")).join("")}</tr></thead>`;
+  const row=c=>{const m=courseSubLv(c);const cell={};Object.entries(m).forEach(([s,lv])=>{const sb=subOf(s);if(!sb)return;const k=sb.plo+":"+sb.dom;(cell[k]=cell[k]||[]).push(String(s).split("-")[1]+(lv?" ("+lv+")":""))});
+    Object.keys(cell).forEach(k=>tot[k]=(tot[k]||0)+1);const none=!Object.keys(cell).length;
+    return `<tr><td class="mono">${esc(c.code)}</td><td>${esc(c.th)}${c.fl&&c.fl.nc?' <span class="small muted">(ไม่นับหน่วยกิต)</span>':""}${none?' <span class="small" style="color:var(--fail)">· ยังไม่มี CLO</span>':""}</td><td class="c small">${esc(crTxt(c))}</td>${plos.map(p=>KSEC.map(d=>{const v=cell[p.n+":"+d];return `<td class="c"${v?` title="${esc(d+" ข้อ "+v.join(", "))}"`:""}>${v?"●":""}</td>`}).join("")).join("")}</tr>`};
+  const body=G.map(([t,L])=>`<tr><td colspan="${ncol}" style="background:var(--soft);font-weight:600">${esc(t)} <span class="muted small">· ${L.length} วิชา</span></td></tr>`+L.map(row).join("")).join("");
+  const n=G.reduce((a,g)=>a+g[1].length,0);
+  const foot=`<tr style="font-weight:600"><td colspan="3">จำนวนรายวิชาที่รับผิดชอบ</td>${plos.map(p=>KSEC.map(d=>`<td class="c num">${tot[p.n+":"+d]||'<span style="color:var(--fail)">0</span>'}</td>`).join("")).join("")}</tr>`;
+  return `<section class="panel" id="allKsec"><h2>ตาราง PLOs ของทุกรายวิชาตามโครงสร้างหลักสูตร <span class="muted small">· ${n} วิชา</span></h2>
+   <p class="small muted">● = CLO ของรายวิชารับผิดชอบ Sub-PLO ในด้านนั้น (K ความรู้ · S ทักษะ · E จริยธรรม · C ลักษณะบุคคล) ชี้ที่จุดเพื่อดูเลขข้อ Sub-PLO และระดับ I/R/M · คำนวณจาก CLO ในแถบ ก3 ทุกครั้ง · ในเล่ม มคอ.2 หมวด 4 แสดงเป็นเลขข้อ Sub-PLO แยกรายชั้นปี</p>
+   <div class="scroll"><table class="ks-tbl" style="min-width:1100px">${th}<tbody>${body}${foot}</tbody></table></div></section>`}
 function svcPloPanel(){return `<section class="panel" id="svcPlo"><h2>ตาราง PLOs ของรายวิชาที่สาขาสอนให้สาขาอื่น</h2><p class="small muted">อยู่ในเล่ม มคอ.2 หมวด 4 ต่อจากตาราง PLO × KSEC รายชั้นปี</p><div class="scroll">${svcKsecHtml(false)}</div>
   <div class="scroll" style="margin-top:12px"><table class="ks-tbl" style="min-width:900px"><tr><th>รายวิชา</th><th>CLO</th><th>Bloom</th><th>Sub-PLO</th><th>PLO (ด้าน)</th><th>การประเมิน</th></tr>${svcCloRows().map(r=>`<tr>${r.map((v,i)=>`<td${i===0?' style="font-weight:600"':""}>${esc(v)}</td>`).join("")}</tr>`).join("")}</table></div><p class="small muted">${SVC_NOTE}</p></section>`}
 
@@ -3412,6 +3431,7 @@ document.addEventListener("keydown",e=>{if(e.target.id!=="cloQ"||e.key!=="Enter"
 
 // ---- แถบสถานะมุมขวาบน: ฉบับของหลักสูตร + การอัปเดตล่าสุด ----
 const CHANGELOG=[
+ ["4 ธ.ค. 2569 (05:30)","ก4 ตาราง PLOs × KSEC ของทุกรายวิชาตามโครงสร้างหลักสูตร (จัดกลุ่มตามหมวด/กลุ่มวิชา/แขนง ● พร้อมเลขข้อ Sub-PLO และระดับเมื่อชี้ แถวรวมจำนวนรายวิชาต่อช่อง)"],
  ["4 ธ.ค. 2569 (05:00)","CLO 0-110-001 และ 0-110-002 ตาม Curriculum Mapping KSEC ของหมวดวิชาศึกษาทั่วไป (0-110-001: K1 S2 E1,2 · 0-110-002: K1 S1,3 E1,2 C2,3) · 0-110-002 เพิ่ม CLO 5 สร้างสรรค์ชิ้นงานร่วมกับผู้อื่น"],
  ["3 ธ.ค. 2569 (17:30)","ค1 ดูเล่ม 2 แบบ: ดูรายส่วน (แบบเดิม) และดูทั้งเล่ม พร้อมสารบัญนำทางและเลขหน้าเริ่มของแต่ละหมวด · ข้อความอ้างอิงเล่มในเอกสารรับรอง (ค2 ค3 ฉ1 ฉ2 ฯลฯ) เช่น \"ค1 หมวดที่ 7\" \"มคอ.2 หมวด 3 ข้อ 2.3\" กดแล้วเปิดเล่มทั้งเล่มตรงหมวดและข้อนั้น พร้อมไฮไลต์"],
  ["3 ธ.ค. 2569 (17:00)","ข4 ใบอนุญาต กว. จัดเป็นแถวที่ตัดบรรทัดเองตามความกว้างจอ ไม่ต้องเลื่อนซ้ายขวา · วันหมดอายุ วัน เดือน ปี พ.ศ."],
