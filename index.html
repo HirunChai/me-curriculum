@@ -875,7 +875,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 5 ธ.ค. 2569 (12:00)";
+const APP_VER="รุ่น 5 ธ.ค. 2569 (13:00)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -2622,6 +2622,7 @@ function viewMap(){
   ${mappingGrouped()}
   ${ksecPanel()}
   ${allKsecPanel()}
+  ${careerMapPanel()}
   ${ploAssessPanel()}
   ${svcPloPanel()}
   <section class="panel"><h2>Sub-PLO × รายวิชาที่รองรับ</h2><div class="scroll"><table><tr><th>Sub-PLO</th><th>ผลลัพธ์</th><th>รายวิชา (ระดับ)</th></tr>${SUBS.map(s=>`<tr><td><span class="code">${s.code}</span></td><td class="small">${esc(s.t)}</td><td>${ca.subCov[s.code].length?ca.subCov[s.code].map(x=>`<span class="tag">${esc(x.c.code)} ${x.lv}</span>`).join(""):pill("warn","ยังไม่มี CLO")}</td></tr>`).join("")}</table></div></section>`;
@@ -3492,6 +3493,7 @@ document.addEventListener("keydown",e=>{if(e.target.id!=="cloQ"||e.key!=="Enter"
 
 // ---- แถบสถานะมุมขวาบน: ฉบับของหลักสูตร + การอัปเดตล่าสุด ----
 const CHANGELOG=[
+ ["5 ธ.ค. 2569 (13:00)","Mind map รายวิชา → PLO → อาชีพหลังสำเร็จการศึกษา แยก 3 แขนงและแกนร่วม (แถบ ก4 และเล่มหมวด 1 ข้อ 11) PLO ในแต่ละอาชีพคำนวณจาก CLO ของรายวิชาบังคับ ช่องทึบ = ถึงระดับ M"],
  ["5 ธ.ค. 2569 (12:00)","ตอบข้อเสนอแนะผู้ทรงคุณวุฒิ: เล่มหมวด 1 ข้อ 11 เพิ่มตารางอาชีพแยกแขนงพร้อมรายวิชาบังคับที่ส่งเสริม · หมวด 1 ข้อ 8 ระบุการแสดงชื่อแขนงในใบปริญญาและ Transcript · หมวด 3 ข้อ 2.7 แผนการรับแยกแขนง · หมวด 4 YLO ทักษะเฉพาะแขนงปีที่ 3–4 · เพิ่มแถบ ฉ3 คำถามที่กรรมการมักถาม (20 คำถาม คำตอบคำนวณจากข้อมูลหลักสูตร)"],
  ["5 ธ.ค. 2569 (10:30)","ก4 ตาราง PLOs ของทุกรายวิชา: สรุปจำนวนรายวิชาที่รับผิดชอบท้ายทุกหมวด · เพิ่มคอลัมน์ รวม และ ตอบอาชีพ (อ.1–5 จากเล่ม หมวด 1 ข้อ 11) / จุดเด่นหลักสูตร (จ.1–5 จากปรัชญาหลักสูตร) รายวิชาที่รับผิดชอบตั้งแต่ 3 ช่องขึ้นไปเน้นสีและต้องตอบอาชีพหรือจุดเด่น · แถวท้ายตารางแสดงอาชีพและจุดเด่นที่แต่ละ PLO รองรับ"],
  ["5 ธ.ค. 2569 (09:30)","CLO ของรายวิชาที่ตอบ PLO3–6 (48 วิชา รวมวิชาเลือก): วิชาละ 3 CLO แต่ละ CLO ผูก Sub-PLO ข้อเดียว (วิชาบูรณาการ 4-116-408, 302, 312, 313 มี 4–5 ข้อ) รวม CLO ที่ซ้ำซ้อนเข้าด้วยกัน · วิชาบังคับรวมกันครอบคลุม Sub-PLO ของ PLO3–6 ครบ 23 ข้อ และมีจุดวัดระดับ M ทุกแขนงทุกแนวทาง · 4-110-101 ตัด S5-1 ออก (เป็นวิชา PLO2)"],
@@ -5261,9 +5263,42 @@ const DEGREE_TXT=["ทุกแขนงวิชาได้รับปริ�
 function trackJobsBook(){const trs=Object.keys(TRACKS);const nm=c=>{const x=COURSES.find(z=>z.code===c);return x?`${c} ${x.th}`:c};
   const rows=[["ทุกแขนงวิชา",TRACK_JOBS.ALL],...trs.map(t=>["แขนงวิชา"+TRACKS[t],TRACK_JOBS[t]||[]])].flatMap(([g,L])=>L.map((j,i)=>[i===0?{t:g,rs:L.length}:null,esc(j[0]),{h:j[1].map(c=>esc(nm(c))).join("<br>")}].filter(x=>x!==null)));
   return `<p class="li">อาชีพที่สามารถประกอบได้แยกตามแขนงวิชา และรายวิชาบังคับที่ส่งเสริมให้ประกอบอาชีพนั้น อาชีพในกลุ่ม "ทุกแขนงวิชา" ใช้ร่วมกันได้เพราะทุกแขนงได้รับปริญญาเดียวกันและเรียนแกนวิชาชีพร่วมกัน ส่วนอาชีพเฉพาะแขนงมีรายวิชาบังคับแขนงรองรับ</p>`+
-   `<table class="bk-t" style="width:100%"><thead><tr><th style="width:20%">แขนงวิชา</th><th>อาชีพ</th><th style="width:38%">รายวิชาบังคับที่ส่งเสริม</th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>typeof x==="string"?`<td>${x}</td>`:x.rs?`<td rowspan="${x.rs}" style="vertical-align:top">${esc(x.t)}</td>`:`<td>${x.h}</td>`).join("")}</tr>`).join("")}</tbody></table>`}
+   `<table class="bk-t" style="width:100%"><thead><tr><th style="width:20%">แขนงวิชา</th><th>อาชีพ</th><th style="width:38%">รายวิชาบังคับที่ส่งเสริม</th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>typeof x==="string"?`<td>${x}</td>`:x.rs?`<td rowspan="${x.rs}" style="vertical-align:top">${esc(x.t)}</td>`:`<td>${x.h}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="li">แผนผังความเชื่อมโยงรายวิชา ผลลัพธ์การเรียนรู้ระดับหลักสูตร (PLOs) และอาชีพหลังสำเร็จการศึกษา</p><div style="margin:4px 0 10px">${careerMindMap()}</div>`}
 function trackIntakeBook(){const trs=Object.keys(TRACKS);const n=t=>Math.round(regN()*trkShare(t));
   return `<p class="ind">แผนการรับนักศึกษาแยกตามแขนงวิชา (นักศึกษาภาคปกติเลือกแขนงเมื่อสิ้นชั้นปีที่ 2 ผู้เข้าด้วยวุฒิ ปวส. เลือกแขนงเมื่อแรกเข้า) ดังนี้</p><table class="bk-t" style="width:86%"><thead><tr><th>แขนงวิชา</th><th>ภาคปกติ (คน/ปี)</th><th>ภาคสมทบ (คน/ปี)</th></tr></thead><tbody>${trs.map(t=>`<tr><td>แขนงวิชา${esc(TRACKS[t])}</td><td class="c">${n(t)}</td><td class="c">${t===smbTrack()?smbN():"-"}</td></tr>`).join("")}<tr><td class="c b">รวม</td><td class="c b">${trs.reduce((a,t)=>a+n(t),0)}</td><td class="c b">${smbN()}</td></tr></tbody></table><p class="ind">แขนงที่มีผู้เลือกน้อยกว่า 10 คน คณะกรรมการบริหารหลักสูตรอาจพิจารณาไม่เปิดในปีนั้นและให้นักศึกษาเลือกอันดับถัดไป ตามข้อ 2.5 การเลือกแขนงวิชา</p>`}
+
+
+// ---- Mind map: รายวิชา → PLO → อาชีพหลังสำเร็จการศึกษา แยกแขนง (SVG ล้วน พิมพ์ได้) ----
+const MM_TW=(t,fs)=>{let w=0;for(const ch of String(t)){const c=ch.codePointAt(0);if(c===0x0E31||(c>=0x0E34&&c<=0x0E3A)||(c>=0x0E47&&c<=0x0E4E))continue;w+=c<128?(/[A-Z]/.test(ch)?0.64:/[0-9]/.test(ch)?0.56:ch===" "?0.28:0.45):0.66}return w*fs};
+function mmWrap(t,fs,maxW){const seg=typeof Intl!=="undefined"&&Intl.Segmenter?[...new Intl.Segmenter("th",{granularity:"word"}).segment(String(t))].map(x=>x.segment):String(t).split(/(\s+)/);const L=[];let cur="";for(const w of seg){if(cur&&MM_TW(cur+w,fs)>maxW){L.push(cur.trim());cur=w.trimStart()}else cur+=w}if(cur.trim())L.push(cur.trim());return L}
+function careerMindMap(opt={}){const trs=Object.keys(TRACKS);const esc2=esc;
+  const PC=["#7a5af5","#2b7bd6","#c2410c","#0f8a6a","#b8327a","#8a6d00"];const BC={ALL:"#8b2f8f",ME:"#c0392b",EV:"#0e7f8a",CE:"#2f8a3e"};
+  const brs=[["ALL","ทุกแขนงวิชา (แกนวิชาชีพร่วม)"],...trs.map(t=>[t,"แขนงวิชา"+TRACKS[t]])];
+  const W=1240,CW=330,PAD=10,F1=13,F2=11;
+  const card=(br,j)=>{const subs={};j[1].forEach(code=>{const c=COURSES.find(x=>x.code===code);if(!c)return;Object.entries(courseSubLv(c)).forEach(([sb,lv])=>{const o=subOf(sb);if(!o)return;const k=o.plo;if(!subs[k]||LV_RANK[lv]>LV_RANK[subs[k]])subs[k]=lv})});
+    const plos=Object.keys(subs).map(Number).sort((a,b)=>a-b);const tl=mmWrap(j[0],F1,CW-2*PAD);const cl=[];{let cur="รายวิชา:";j[1].forEach(code=>{const nx=cur+(cur.endsWith(":")?" ":" · ")+code;if(MM_TW(nx,F2)>CW-2*PAD-8){cl.push(cur);cur=code}else cur=nx});cl.push(cur)}
+    const h=PAD+tl.length*(F1+5)+8+18+6+cl.length*(F2+5)+PAD+2;return {br,j,plos,subs,tl,cl,h}};
+  const sides=[[brs.filter((_,i)=>i<2)],[brs.filter((_,i)=>i>=2)]].map(x=>x[0]);
+  const TOP=84,GG=26,GC=10;let H=0;const layout=sides.map(side=>{let y=TOP;const out=side.map(([b,lab])=>{const cs=(TRACK_JOBS[b]||[]).map(j=>card(b,j));const y0=y;cs.forEach(c=>{c.y=y;y+=c.h+GC});const y1=y-GC;y+=GG;return {b,lab,cs,cy:(y0+y1)/2}});H=Math.max(H,y);return out});
+  H=Math.max(H,TOP+200);const cx=W/2,cy=(TOP+H-GG)/2;
+  let g="";
+  // legend PLO
+  const leg=PLOS.map((p,i)=>`<g transform="translate(${10+(i%3)*410},${8+Math.floor(i/3)*22})"><rect width="22" height="16" rx="4" fill="${PC[i%6]}"/><text x="11" y="12" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">${p.n}</text><text x="27" y="12" font-size="10.5" fill="currentColor">${esc2(PLO_SHORT[p.n]||"")}</text></g>`).join("");
+  g+=leg+`<text x="10" y="66" font-size="11" fill="currentColor" opacity=".75">อ่านจากขอบนอกเข้าหาศูนย์กลาง: รายวิชาบังคับ → PLO ที่รายวิชาพัฒนา (ทึบ = ถึงระดับ M) → อาชีพ → แขนงวิชา → ปริญญา</text>`;
+  layout.forEach((side,si)=>{const left=si===0;const bx=left?cx-190:cx+190;
+    side.forEach(({b,lab,cs,cy:by})=>{const col=BC[b]||"#666";
+      g+=`<path d="M${cx},${cy} C${(cx+bx)/2},${cy} ${(cx+bx)/2},${by} ${bx},${by}" fill="none" stroke="${col}" stroke-width="4" opacity=".75"/>`;
+      cs.forEach(c=>{const x0=left?PAD:W-PAD-CW;const ex=left?x0+CW:x0;const ey=c.y+c.h/2;
+        g+=`<path d="M${bx},${by} C${(bx+ex)/2},${by} ${(bx+ex)/2},${ey} ${ex},${ey}" fill="none" stroke="${col}" stroke-width="2" opacity=".6"/>`;
+        let yy=c.y+PAD+F1;let t=`<rect x="${x0}" y="${c.y}" width="${CW}" height="${c.h}" rx="10" fill="var(--card,#fff)" stroke="${col}" stroke-width="1.6"/><rect x="${left?x0+CW-5:x0}" y="${c.y}" width="5" height="${c.h}" rx="2" fill="${col}"/>`;
+        c.tl.forEach(l=>{t+=`<text x="${x0+PAD+(left?0:4)}" y="${yy}" font-size="${F1}" font-weight="700" fill="currentColor">${esc2(l)}</text>`;yy+=F1+5});yy+=2;
+        t+=`<text x="${x0+PAD+(left?0:4)}" y="${yy+10}" font-size="10" fill="currentColor" opacity=".7">PLO</text>`;c.plos.forEach((n,k)=>{const px=x0+PAD+(left?0:4)+28+k*26,m=c.subs[n]==="M",pc=PC[(n-1)%6];t+=`<rect x="${px}" y="${yy}" width="22" height="15" rx="4" fill="${m?pc:"none"}" stroke="${pc}" stroke-width="1.4"><title>PLO${n} ${esc2(PLO_SHORT[n]||"")} · ระดับสูงสุด ${c.subs[n]||""}</title></rect><text x="${px+11}" y="${yy+11.5}" font-size="10" text-anchor="middle" font-weight="700" fill="${m?"#fff":pc}">${n}</text>`});yy+=18+6+F2;
+        c.cl.forEach(l=>{t+=`<text x="${x0+PAD+(left?0:4)}" y="${yy}" font-size="${F2}" fill="currentColor" opacity=".8">${esc2(l)}</text>`;yy+=F2+5});
+        g+=`<g><title>${esc2(c.j[1].map(code=>{const x=COURSES.find(z=>z.code===code);return code+" "+(x?x.th:"")}).join("\n"))}</title>${t}</g>`});
+      const bl=b==="ALL"?["ทุกแขนงวิชา","(แกนวิชาชีพร่วม)"]:["แขนงวิชา",...mmWrap(TRACKS[b],12,150)];const bh=bl.length*16+14;g+=`<rect x="${bx-82}" y="${by-bh/2}" width="164" height="${bh}" rx="${bh/2>18?14:bh/2}" fill="${col}"/>`+bl.map((l,k)=>`<text x="${bx}" y="${by-bh/2+19+k*16}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">${esc2(l)}</text>`).join("")})});
+  g+=`<ellipse cx="${cx}" cy="${cy}" rx="104" ry="46" fill="var(--accent,#8b2f8f)"/><text x="${cx}" y="${cy-6}" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">วศ.บ.</text><text x="${cx}" y="${cy+14}" font-size="12.5" font-weight="700" text-anchor="middle" fill="#fff">(วิศวกรรมเครื่องกล)</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;color:var(--ink,#1a1a1a);font-family:inherit" role="img" aria-label="แผนผังความเชื่อมโยงรายวิชา PLO และอาชีพหลังสำเร็จการศึกษา">${g}</svg>`}
+function careerMapPanel(){return `<section class="panel" id="careerMap"><h2>Mind map: รายวิชา → PLO → อาชีพหลังสำเร็จการศึกษา</h2><p class="small muted">แต่ละกล่องคืออาชีพหนึ่งอาชีพ แสดง PLO ที่รายวิชาบังคับในกล่องพัฒนาให้ (ช่องทึบ = รายวิชาวัดถึงระดับ M) และรายวิชาบังคับที่ส่งเสริม ชี้ที่กล่องเพื่อดูชื่อรายวิชา · ข้อมูล PLO คำนวณจาก CLO ในแถบ ก3 · อาชีพและรายวิชาตรงกับตารางในเล่ม มคอ.2 หมวด 1 ข้อ 11</p><div class="scroll">${careerMindMap()}</div></section>`}
 
 // ---- ฉ3 คำถามที่กรรมการและผู้ตรวจมักถาม: คำตอบคำนวณจากข้อมูลหลักสูตรทุกครั้ง ----
 function faqItems(){const T=Object.keys(TRACKS);const bk=t=>`<a href="${bookRefHref(t)}">${esc(t)}</a>`;const tab=(h,t)=>`<a href="${h}">${esc(t)}</a>`;
