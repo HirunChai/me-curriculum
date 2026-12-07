@@ -465,7 +465,7 @@ C("4-116-305","เทคโนโลยีการบำรุงรักษ�
 C("4-001-301","การเตรียมสหกิจศึกษา",1,1,0,2,"EXP",A,"Y4S1","ME","shop",{5:"R",6:"R"}),
 C("4-116-302","สหกิจศึกษาทางวิศวกรรมเครื่องกล",6,0,40,0,"EXP",A,"Y4S2","ME","",{5:"M",6:"M"},[],{coop:true}),
 C("FREE-1","วิชาเลือกเสรี 1",3,3,0,6,"FREE",A,"Y3S1","EXT","",{},[],{force:true}),
-C("FREE-2","วิชาเลือกเสรี 2",3,3,0,6,"FREE",A,"Y3S1","EXT","",{},[],{force:true})
+C("FREE-2","วิชาเลือกเสรี 2",3,3,0,6,"FREE",A,"Y4S1","EXT","",{},[],{force:true})
 ];
 const PLOS=[
 {"n": 1, "q": "มีทักษะศตวรรษที่ 21: คิดสร้างสรรค์ สื่อสาร ใช้เทคโนโลยีดิจิทัล มีสมรรถภาพทางกาย ซื่อสัตย์และมีวินัย ทำงานร่วมกับผู้อื่น และปรับตัวเข้ากับสังคมที่เปลี่ยนแปลง", "d": "K, S, E, C", "b": "Apply", "coe": [6, 7], "ga": "ดี, เด่น, เน้น, สร้าง", "fixed": ["บูรณาการ"], "src": "มหาวิทยาลัย (บันทึกข้อความ อว 0650.06/วช.040)", "t": "อภิปรายศาสตร์ที่ศึกษาบูรณาการกับการเรียนรู้ การดำเนินชีวิตในศตวรรษที่ 21 มีทักษะการคิดสร้างสรรค์ มีทักษะการสื่อสาร มีทักษะดิจิทัล แสดงออกถึงสมรรถภาพทางกาย มีความซื่อสัตย์และมีวินัย เป็นพลเมืองสร้างสรรค์ ทำงานร่วมกับผู้อื่นได้ และปรับตัวเข้ากับสังคมและสิ่งแวดล้อมที่มีการเปลี่ยนแปลง"},
@@ -876,7 +876,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 7 ธ.ค. 2569 (15:00)";
+const APP_VER="รุ่น 7 ธ.ค. 2569 (17:00)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -3503,6 +3503,8 @@ document.addEventListener("keydown",e=>{if(e.target.id!=="cloQ"||e.key!=="Enter"
 
 // ---- แถบสถานะมุมขวาบน: ฉบับของหลักสูตร + การอัปเดตล่าสุด ----
 const CHANGELOG=[
+ ["7 ธ.ค. 2569 (17:00)","เกณฑ์ผู้สอนวิชาปฏิบัติ: กลุ่มปฏิบัติไม่เกิน 25 คน ใช้อาจารย์ผู้สอน 1 คน · กลุ่มที่เกิน 25 คน แสดงเครื่องหมายสีแดงและเปิดช่องผู้สอนคนที่ 2 ให้หลักสูตรพิจารณาเพิ่มเอง (ระบบไม่จัดให้อัตโนมัติ)"],
+ ["7 ธ.ค. 2569 (16:00)","จัดแผนการเรียนหลังตัดช่องวิชาชีพเลือก: แผนปกติ 4 ปี ย้ายวิชาเลือกเสรี 2 จากปี 3/1 ไปปี 4/1 (หน่วยกิตรายภาค 19 19 19 22 19 19 17 6) · แผนเทียบโอน ปวส. แนวทางฝึกงานและภาคสมทบ จัด 4-114-405 ไว้ภาค 1 และ 4-116-313 ไว้ภาค 2 ให้ตรงภาคที่เปิดสอนในแผนปกติ · ตารางสอนอัตโนมัติ: วางวิชาบังคับแขนงคู่ขนานกันระหว่างแขนง และเปิดกลุ่มปฏิบัติของวิชาบังคับแขนงคู่ขนานได้ จึงวางคาบได้ครบทั้งภาค 1 และภาค 2"],
  ["7 ธ.ค. 2569 (15:00)","องค์ความรู้ Robotics และ Pneumatic and Hydraulic Control: 4-114-405 เปลี่ยนเป็นวิชาชีพบังคับแกนร่วม ระบบควบคุมอัตโนมัติในอุตสาหกรรม 3(2-3-5) ปีที่ 4 ภาค 1 แทนช่องวิชาชีพเลือก 3 หน่วยกิต (การเลือกแขนงคือการเลือกชุดวิชาเลือก) · โครงสร้าง: แกนร่วม 36 บังคับแขนง 13 ไม่มีกลุ่มวิชาชีพเลือก หน่วยกิตรวม 140 เท่าเดิม · รายวิชาชีพเลือกเดิมเปิดเป็นวิชาเลือกเสรี · ปรับข้อ 2.8 การเลือกแขนง เล่มหมวด 3 และตารางเปรียบเทียบ"],
  ["7 ธ.ค. 2569 (14:00)","องค์ความรู้สภาวิศวกร: นับเฉพาะรายวิชาบังคับ วิชาเลือกไม่นับเป็นการตอบองค์ความรู้ (ตาราง ค2 สำหรับผู้ทรงคุณวุฒิ และตารางในเล่ม) หัวข้อที่มีเฉพาะวิชาเลือกแสดงเป็น ✗ ไม่มีรายวิชาบังคับ"],
  ["6 ธ.ค. 2569 (01:00)","จุดเด่นของหลักสูตรแบบสรุป 3 บรรทัด (ปริญญา · ความเชี่ยวชาญ · ทางเลือกอาชีพ) พร้อมชื่อย่อแขนง ME NEV EnE ในเล่มหมวด 2 แถบ ฉ3 และเหนือแผนภาพเส้นทางสู่อาชีพในแถบ ก4"],
@@ -3765,7 +3767,7 @@ function altTransfer(k){if(k==="secN"){const ok=new Set(["GE","FREE"]);return [.
 function altSchedule(k,t,opt={}){if(k==="pvsE")return altSchedule("pvs","ME",{...opt,intern:true,eve:true});if(k==="secN"){/* เรียนร่วมกับแผน ค.1: ใช้แผนรายภาคของ ค.1 ตัดรายวิชาที่เทียบโอนได้ออก และเพิ่มรายวิชาที่ ค.1 เทียบโอนได้แต่กลุ่มนี้ต้องเรียน (เช่น 4-110-101) ในภาคแรก */const B=altSchedule("pvsE","ME");const trS=new Set(altTransfer("secN"));const all=[...B.tr,...B.slots.flatMap(x=>x.cs)];const add=B.tr.filter(c=>!trS.has(c.code));const slots=B.slots.map(x=>({...x,cs:x.cs.filter(c=>!trS.has(c.code))}));const s0=slots.find(x=>x.cs.length);add.forEach(c=>s0.cs.push(c));return {...B,slots,tr:all.filter(c=>trS.has(c.code))}}const cfg=opt.eve?ALT_CFG.pvsE:ALT_CFG[k],tr=new Set(altTransfer(opt.trK||k));const SQ=k==="pvs"?[...ALT_SEQ,...ALT_SEQ_PVS]:ALT_SEQ;
   let L=trackCourses(t).filter(c=>altReal(c)&&!tr.has(c.code));
   // แผน ข. แนวทางที่ 2 แผนฝึกงาน: ใช้ 4-116-312 การฝึกงาน (ภาคฤดูร้อนชั้นปีที่ 2) + 4-116-313 ปัญหาพิเศษจากสถานประกอบการ แทนสหกิจศึกษา
-  /* ฝึกงานฤดูร้อนปี 2 · ปัญหาพิเศษปี 3/1 · วิชาเลือกแขนงปี 3/2 */const FX=opt.intern?{"4-116-312":5,"4-116-313":6,"4-114-405":7}:{};if(opt.intern)L=[...L.filter(c=>!(c.fl&&c.fl.coop)),...ALT_EXP.map(c=>({...c,fl:{...c.fl}}))];
+  /* ฝึกงานฤดูร้อนปี 2 · 4-114-405 ปี 3/1 · ปัญหาพิเศษปี 3/2 (ตรงภาคที่เปิดในแผนปกติ) */const FX=opt.intern?{"4-116-312":5,"4-114-405":6,"4-116-313":7}:{};if(opt.intern)L=[...L.filter(c=>!(c.fl&&c.fl.coop)),...ALT_EXP.map(c=>({...c,fl:{...c.fl}}))];
   const hiOf=code=>{let h=Infinity;Object.entries(FX).forEach(([f,ix])=>{const q=PREREQ[f];if(q&&q.p.includes(code))h=Math.min(h,ix-(q.co?0:1))});return h};
   const coop=L.filter(c=>c.fl&&c.fl.coop);
   const flex=c=>c.g==="GE"||c.g==="FREE";const dep={};const SEQ=[...SQ,...Object.entries(PREREQ).flatMap(([q,v])=>v.co?[]:v.p.map(p=>[p,q]))];const depth=x=>{if(dep[x]!=null)return dep[x];dep[x]=0;let d=0;SEQ.forEach(([p,q])=>{if(p===x)d=Math.max(d,1+depth(q))});return dep[x]=d};
@@ -3990,6 +3992,7 @@ function viewCheck(){
 }
 
 // ---- views: manage ----
+const PRAC_MAX=25; // เกณฑ์วิชาปฏิบัติ: นักศึกษาไม่เกิน 25 คนต่อกลุ่ม ใช้อาจารย์ผู้สอน 1 คน · เกินนี้หลักสูตรพิจารณาเพิ่มผู้สอนเอง
 function units(sem){
   const res=[];const N4=reg4N(),NP=pvsN(),NT=N4+NP||1,PR=NP>0,trP=new Set(PR?altTransfer("pvs"):[]);
   COURSES.filter(c=>c.dept==="ME"&&!c.fl.coop&&!c.fl.slot&&(c.fl&&c.fl.pool&&teDecided()?teOpen(c)&&(teRow(c.code).sem||"S1")===sem:SEM[sem].includes(c.term))).forEach(c=>{
@@ -3999,7 +4002,7 @@ function units(sem){
     const G=pool||!PR?[["A",n]]:[["R",Math.round(n*N4/NT)],...(trP.has(c.code)?[]:[["P",Math.round(n*NP/NT)]])];
     const parts=[];G.forEach(([pl,m])=>{if(m<=0)return;const k=Math.max(1,Math.ceil(m/60));for(let i=0;i<k;i++)parts.push({pl,n:Math.ceil(m/k)})});
     const secs=parts.length;
-    [["L",+c.t],["P",+c.p]].forEach(([pt,h])=>{if(!(h>0))return;parts.forEach((x,i)=>res.push({key:`${c.code}|${pt}${i+1}`,c,part:pt,sec:i+1,secs,hrs:h,n:x.n,year,plan:x.pl,...(pt==="P"?{co:true}:{})}))}); // ปฏิบัติ: จำนวนนักศึกษาเท่ากลุ่มบรรยาย ผู้สอนได้ 2 คน
+    [["L",+c.t],["P",+c.p]].forEach(([pt,h])=>{if(!(h>0))return;parts.forEach((x,i)=>res.push({key:`${c.code}|${pt}${i+1}`,c,part:pt,sec:i+1,secs,hrs:h,n:x.n,year,plan:x.pl,...(pt==="P"&&x.n>PRAC_MAX?{co:true,big:true}:{})}))}); // ปฏิบัติ: ผู้สอน 1 คน · เกิน PRAC_MAX คน เปิดช่องผู้สอนคนที่ 2 ให้หลักสูตรพิจารณา
   });
   return res;
 }
@@ -4044,8 +4047,8 @@ function viewLoad(){
    ${F.length?`<div class="scroll"><table><tr><th>อาจารย์</th><th class="r">ชม./สัปดาห์</th><th class="r">วิชา</th><th>เทียบค่าเฉลี่ย</th><th></th></tr>${facRows}</table></div>`:`<div class="empty">ยังไม่มีรายชื่ออาจารย์ เพิ่มชื่อและความเชี่ยวชาญด้านล่าง ระบบจะจัดภาระสอนให้ใกล้เคียงกัน</div>`}
    <h3>${state.editing?"แก้ไขอาจารย์":"เพิ่มอาจารย์ / เจ้าหน้าที่"}</h3>${facForm()}</section>${labStaffPanelHtml()}
   <section class="panel"><h2>กลุ่มเรียนที่สาขาสอน</h2><div class="scroll"><table><tr><th>รหัส</th><th>รายวิชา</th><th>ชั้นปี</th><th>ส่วน</th><th class="r">นศ.</th><th class="r">ชม.</th><th>ผู้สอน</th></tr>
-  ${Object.values(byCourse).map(us=>us.map((u,i)=>`<tr>${i===0?`<td class="mono" rowspan="${us.length}">${esc(u.c.code)}</td><td rowspan="${us.length}">${esc(u.c.th)}<div class="small muted">${u.c.tr===A?"ทุกแขนง":u.c.tr.map(t=>TRACKS[t]).join(", ")}</div></td><td rowspan="${us.length}" class="num">${u.year}</td>`:""}<td class="small">${u.part==="L"?"บรรยาย":"ปฏิบัติ"}${u.plan==="R"||u.plan==="P"?` กลุ่ม ${u.sec} · <b>${u.plan==="R"?"4 ปี":"เทียบโอน"}</b>`:u.secs>1?" กลุ่ม "+u.sec:""}</td><td class="r num">${u.n}</td><td class="r num">${u.hrs}</td><td><select data-unit="${u.key}" aria-label="ผู้สอน ${esc(u.c.code)}" ${dis()}>${opts(u.key)}</select>${u.co?`<div style="margin-top:4px"><select data-unit="${u.key}#2" aria-label="ผู้สอนปฏิบัติคนที่ 2 ${esc(u.c.code)}" ${dis()}>${opts(u.key+"#2").replace("— ยังไม่จัด —","— ผู้สอนคนที่ 2 (ถ้ามี) —")}</select></div>`:""}</td></tr>`).join("")).join("")}</table></div>
-  <p class="small muted">กลุ่ม 1 = นักศึกษาแผนปกติ 4 ปี · กลุ่ม 2 = นักศึกษาเทียบโอน ปวส. (ภาคปกติ) ซึ่งเรียนรายวิชาเดียวกันในภาคการศึกษาเดียวกัน รายวิชาที่ ปวส. เทียบโอนได้มีเฉพาะกลุ่ม 1 · วิชาเลือกแขนงเปิดกลุ่มรวม · กลุ่มเรียนบรรยายสูงสุด 60 คน กลุ่มปฏิบัติใช้จำนวนนักศึกษาเท่ากับกลุ่มบรรยาย และมีอาจารย์ผู้สอนปฏิบัติได้ 2 คนต่อกลุ่ม (นับชั่วโมงปฏิบัติเต็มให้ทั้งสองคน) ไม่รวมวิชาที่หน่วยงานอื่นสอนและการนิเทศสหกิจศึกษา</p></section>`;
+  ${Object.values(byCourse).map(us=>us.map((u,i)=>`<tr>${i===0?`<td class="mono" rowspan="${us.length}">${esc(u.c.code)}</td><td rowspan="${us.length}">${esc(u.c.th)}<div class="small muted">${u.c.tr===A?"ทุกแขนง":u.c.tr.map(t=>TRACKS[t]).join(", ")}</div></td><td rowspan="${us.length}" class="num">${u.year}</td>`:""}<td class="small">${u.part==="L"?"บรรยาย":"ปฏิบัติ"}${u.plan==="R"||u.plan==="P"?` กลุ่ม ${u.sec} · <b>${u.plan==="R"?"4 ปี":"เทียบโอน"}</b>`:u.secs>1?" กลุ่ม "+u.sec:""}</td><td class="r num">${u.n}${u.big?`<div class="small" style="color:#b42318;white-space:nowrap">เกิน ${PRAC_MAX} คน</div>`:""}</td><td class="r num">${u.hrs}</td><td><select data-unit="${u.key}" aria-label="ผู้สอน ${esc(u.c.code)}" ${dis()}>${opts(u.key)}</select>${u.co?`<div style="margin-top:4px"><select data-unit="${u.key}#2" aria-label="ผู้สอนปฏิบัติคนที่ 2 ${esc(u.c.code)}" ${dis()}>${opts(u.key+"#2").replace("— ยังไม่จัด —","— ผู้สอนคนที่ 2 (หลักสูตรพิจารณา) —")}</select></div>`:""}</td></tr>`).join("")).join("")}</table></div>
+  <p class="small muted">กลุ่ม 1 = นักศึกษาแผนปกติ 4 ปี · กลุ่ม 2 = นักศึกษาเทียบโอน ปวส. (ภาคปกติ) ซึ่งเรียนรายวิชาเดียวกันในภาคการศึกษาเดียวกัน รายวิชาที่ ปวส. เทียบโอนได้มีเฉพาะกลุ่ม 1 · วิชาเลือกแขนงเปิดกลุ่มรวม · กลุ่มเรียนบรรยายสูงสุด 60 คน กลุ่มปฏิบัติใช้จำนวนนักศึกษาเท่ากับกลุ่มบรรยาย กลุ่มปฏิบัติที่มีนักศึกษาไม่เกิน ${PRAC_MAX} คน ใช้อาจารย์ผู้สอน 1 คน กลุ่มที่เกิน ${PRAC_MAX} คน (ทำเครื่องหมายสีแดง) หลักสูตรพิจารณาเพิ่มผู้สอนคนที่ 2 ได้ตามความเหมาะสม (นับชั่วโมงปฏิบัติเต็มให้ทั้งสองคน) ไม่รวมวิชาที่หน่วยงานอื่นสอนและการนิเทศสหกิจศึกษา</p></section>`;
 }
 // ---- เจ้าหน้าที่ประจำห้องปฏิบัติการ (program/labstaff: staff=[{name,email}], emails=[...] ใช้ตรวจสิทธิ์ใน SQL) ----
 const labStaffList=()=>{const L=(state.labStaffList||[]).map(x=>({name:x.name||"",email:canonEmail(x.email||"")}));const have=new Set(L.map(x=>x.email).filter(Boolean));(state.labStaff||[]).forEach(e=>{e=canonEmail(e);if(e&&!have.has(e))L.push({name:"",email:e})});return L};
@@ -4067,7 +4070,7 @@ function events(sem){if(state.ttTx)return txEvents();
   const ev=[];
   units(sem).filter(u=>!u.c.fl.capstone).forEach(u=>{const h=u.hrs;const parts=h>4?[Math.ceil(h/2),Math.floor(h/2)]:[h];
     const NA=Math.max(1,Math.ceil(regN()/20)),at=u.c.tr===A&&u.secs>1?Array.from({length:NA},(_,i)=>i).filter(i=>i>=Math.floor((u.sec-1)*NA/u.secs)&&i<Math.ceil(u.sec*NA/u.secs)):null; // กลุ่มย่อยของนักศึกษา (ห้องละ 2 กลุ่มปฏิบัติ)
-    parts.forEach((len,j)=>ev.push({id:u.key+"#"+j,u,len,fac:state.assign[sem][u.key]||null,fac2:(u.co&&state.assign[sem][u.key+"#2"])||null,year:u.year,at,grp:u.c.tr===A?(u.secs>1?"S"+u.sec:"ALL"):u.c.tr[0]}))});
+    parts.forEach((len,j)=>ev.push({id:u.key+"#"+j,u,len,fac:state.assign[sem][u.key]||null,fac2:(u.co&&state.assign[sem][u.key+"#2"])||null,year:u.year,at,grp:u.c.tr===A?(u.secs>1?"S"+u.sec:"ALL"):u.c.tr[0],ts:u.c.tr!==A&&u.secs>1?u.sec:null}))});
   const pl=e=>e.u.c.fl&&e.u.c.fl.pool?1:0; // วางวิชาบังคับก่อน แล้วจึงวางวิชาชีพเลือก
   return ev.sort((a,b)=>pl(a)-pl(b)||b.len-a.len||a.year-b.year);
 }
@@ -4077,7 +4080,8 @@ function clash(a,b){const pl=x=>x.u&&x.u.c&&x.u.c.fl&&x.u.c.fl.pool;if(pl(a)&&pl
   if(a.grp==="ALL"||b.grp==="ALL")return true;
   if(a.grp[0]==="S"&&b.grp[0]==="S"){if(a.at&&b.at)return a.at.some(x=>b.at.includes(x));return a.grp===b.grp||a.u.c.code!==b.u.c.code}
   if(a.grp[0]==="S"||b.grp[0]==="S")return true;
-  return a.grp===b.grp}
+  if(a.grp!==b.grp)return false;if(a.ts&&b.ts&&a.ts!==b.ts&&a.u.c.code===b.u.c.code)return false; // กลุ่มปฏิบัติต่างกลุ่มของรายวิชาบังคับแขนงเดียวกันเปิดคู่ขนานได้
+  return true}
 function schedule(sem){
   const ev=events(sem),placed=[],fail=[];
   // ภาคปกติ: จันทร์–ศุกร์ 08–12, 13–17 (บ่ายพุธเว้นไว้) · ภาคสมทบ: จันทร์–ศุกร์ 18–21 และเสาร์–อาทิตย์ 08–12, 13–18
@@ -4085,8 +4089,11 @@ function schedule(sem){
     B.forEach(([d,bl])=>bl.forEach(([a,b])=>{for(let h=a;h+len<=b;h++)r.push([d,h])}));return r};
   const tryPlace=(e,wed)=>{let best=null,bs=Infinity;
     slotsFor(e.len,wed,e.eve).forEach(([d,h])=>{const ok=placed.every(p=>p.d!==d||p.h+p.len<=h||h+e.len<=p.h||!clash(p,e));if(!ok)return;
-      const dayLoad=placed.filter(p=>p.d===d&&p.year===e.year).reduce((a,p)=>a+p.len,0)+(e.fac?placed.filter(p=>p.d===d&&p.fac===e.fac).reduce((a,p)=>a+p.len,0):0);
-      const s=dayLoad*10+(e.eve&&d<5?0:h-8);if(s<bs){bs=s;best=[d,h]}});
+      const pool=x=>x.u&&x.u.c&&x.u.c.fl&&x.u.c.fl.pool,ovl=p=>p.d===d&&p.h<h+e.len&&h<p.h+p.len;
+      // ภาระรายวันนับเฉพาะคาบที่ชนกับนักศึกษากลุ่มเดียวกัน · วางกลุ่มที่ไม่ชนกัน (แขนงต่างกัน หรือกลุ่มปฏิบัติต่างกลุ่มของรายวิชาเดียวกัน) คู่ขนานกัน เพื่อเหลือคาบว่างร่วม
+      const dayLoad=placed.filter(p=>p.d===d&&p.year===e.year&&clash(p,e)).reduce((a,p)=>a+p.len,0)+(e.fac?placed.filter(p=>p.d===d&&p.fac===e.fac).reduce((a,p)=>a+p.len,0):0);
+      const par=pool(e)||e.grp==="ALL"?0:placed.filter(p=>p.year===e.year&&!pool(p)&&p.grp!=="ALL"&&ovl(p)&&!clash(p,e)).length;
+      const s=dayLoad*10-par*25+(e.eve&&d<5?0:h-8);if(s<bs){bs=s;best=[d,h]}});
     if(best)placed.push({...e,d:best[0],h:best[1],i:HOURS.indexOf(best[1])});return !!best};
   let wedUsed=0;
   ev.forEach(e=>{if(e.len>(e.eve?5:4)){fail.push(e);return}if(!tryPlace(e,false)){if(!e.eve&&tryPlace(e,true))wedUsed++;else fail.push(e)}});
