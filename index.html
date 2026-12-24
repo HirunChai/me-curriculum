@@ -862,7 +862,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 24 ธ.ค. 2569 (12:00)";
+const APP_VER="รุ่น 24 ธ.ค. 2569 (12:30)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -3500,6 +3500,7 @@ document.addEventListener("keydown",e=>{if(e.target.id!=="cloQ"||e.key!=="Enter"
 
 // ---- แถบสถานะมุมขวาบน: ฉบับของหลักสูตร + การอัปเดตล่าสุด ----
 const CHANGELOG=[
+ ["24 ธ.ค. 2569 (12:30)","เพิ่มแถบ ค5 ผลการวิพากษ์หลักสูตร 2 ธ.ค. 2569: infographic สรุปข้อเสนอแนะของกรรมการผู้ทรงคุณวุฒิ 4 ท่าน 12 ข้อ พร้อมสถานะ (แก้ในเล่มแล้ว · ชี้แจงในรายงาน · รอดำเนินการ) และผลต่อโครงสร้างหลักสูตร"],
  ["24 ธ.ค. 2569 (12:00)","แก้ตามคำแนะนำกรรมการผู้ทรงคุณวุฒิ (วิพากษ์หลักสูตร): 4-112-320 วิศวกรรมการป้องกันอัคคีภัยและการควบคุมมลพิษ เป็นวิชาบังคับแกนร่วม ปี 3/1 · 4-111-411 และ 4-113-311 ย้ายเป็นรายวิชาชีพเลือก · โครงสร้าง แกนร่วม 42 บังคับแขนง 10 รวม 143 · 4-114-405 เปลี่ยนชื่อเป็น หุ่นยนต์ ไอโอที และระบบนิวแมติกส์และไฮดรอลิกส์ในอุตสาหกรรม · 4-112-307 เพิ่มสารทำความเย็นกลุ่ม A2L และระบบแอมโมเนีย · 4-116-310 เพิ่มปัญญาประดิษฐ์และการเรียนรู้ของเครื่องเบื้องต้น (CLO5) · 4-111-411 เพิ่มการตรวจสอบอาคารและรอยร้าวเบื้องต้นตามกฎหมาย"],
  ["13 ธ.ค. 2569 (09:00)","ตามข้อเสนอแนะวันวิพากษ์: (1) 4-112-307 การทำความเย็นและปรับอากาศ เพิ่มเนื้อหาสารทำความเย็นชนิดใหม่ค่า GWP ต่ำ HFO สารทำความเย็นธรรมชาติ ความปลอดภัยสารติดไฟ และการเปลี่ยนผ่านตามข้อแก้ไขคิกาลี พร้อม CLO4 เปรียบเทียบและเลือกสารทำความเย็น (K3-5 R) (2) ผลตรวจสภาวิศวกร เพิ่มส่วน ง. รายวิชาที่แจ้ง (Declare) แยกตามแขนง พร้อมหน่วยกิตและปี/ภาค"],
  ["9 ธ.ค. 2569 (17:30)","วิชาบังคับแขนงกลุ่มระบบปรับอากาศ/ระบบในอาคาร ให้ผลลัพธ์การเรียนรู้เหมือนกันทั้ง 3 แขนง (K3-5 วิเคราะห์ · S4-2 ออกแบบ · E6-2 ประเมินพลังงานและสิ่งแวดล้อม ระดับ R): 4-111-411, 4-113-311, 4-112-311 · 4-112-311 CLO2 เปลี่ยนจาก C4-1 เป็น S4-2 ออกแบบมาตรการอนุรักษ์พลังงาน"],
@@ -3970,6 +3971,44 @@ const REVIEW=[
  ["G7","G","ใช้ชื่อย่อแขนงให้สื่อความหมาย (\"CE\" สับสนกับ Civil Engineering)","sys","ตารางแผนการศึกษาหมวด 4 ใช้ ME · NEV · EnE แล้ว","book"],
  ["G8","G","ทบทวนข้อบังคับที่อ้างอิง (พ.ศ. 2550) ว่าเป็นฉบับปัจจุบัน","decide","ตรวจกับงานทะเบียน แล้วแก้ในแถบ จ","ref/regs"]];
 function reviewSt(r){const s=(state.review&&state.review.st||{})[r[0]];return s||(r[3]==="sys"?"done":"todo")}
+
+// ค5 ผลการวิพากษ์หลักสูตร 2 ธ.ค. 2569 (infographic)
+const CRIT_META={date:"วันพุธที่ 2 ธันวาคม 2569",place:"อาคารสิรินธร คณะวิศวกรรมศาสตร์ มหาวิทยาลัยเทคโนโลยีราชมงคลกรุงเทพ"};
+const CRIT_P=[["mk","ศาสตราจารย์ ดร.มงคล มงคลวงศ์โรจน์","มค"],["tk","ผู้ช่วยศาสตราจารย์ ดร.เทียบ เอื้อกิจ","ทบ"],["pk","ดร.ประกอบ ชาติภุกต์","ปก"],["pr","นายปริญญา ธีระปุญโญ","ปญ"]];
+// [ผู้ทรงคุณวุฒิ, ข้อ, ประเด็น, สถานะ fix|explain|todo, การดำเนินการ, หัวข้อ]
+const CRIT=[
+ ["mk",1,"ยังขาดรายวิชาเศรษฐศาสตร์วิศวกรรม ซึ่งส่งผลต่อเจ้าของกิจการ","explain","คงเนื้อหาไว้ใน 4-116-307 การเตรียมโครงงาน: มูลค่าเงินตามเวลา NPV ระยะเวลาคืนทุน ต้นทุนตลอดวงจรชีวิต พร้อม CLO ระดับ M และมีใน 4-116-408, 4-112-408","econ"],
+ ["mk",2,"เพิ่ม AI ในการสอน Computer Program","fix","4-116-310 เพิ่มปัญญาประดิษฐ์และการเรียนรู้ของเครื่องเบื้องต้น และการใช้ AI ช่วยเขียนและตรวจสอบโปรแกรม (CLO5)","digital"],
+ ["mk",3,"ปรับวิชาป้องกันอัคคีภัยให้เป็นวิชาบังคับ","fix","4-112-320 วิศวกรรมการป้องกันอัคคีภัยและการควบคุมมลพิษ เป็นวิชาบังคับแกนร่วม ทุกแขนงเรียนปี 3/1","safety"],
+ ["mk",4,"ทบทวนวิชาการปรับอากาศและทำความเย็น โดยเฉพาะสาร A2L และแอมโมเนีย","fix","4-112-307 เพิ่มสารทำความเย็น GWP ต่ำ กลุ่ม A2L ระบบแอมโมเนีย และข้อแก้ไขคิกาลี (CLO4)","thermo"],
+ ["mk",5,"ตาม TABEE เน้นให้นักศึกษาประยุกต์ความรู้กับการทำงานจริงในภาคอุตสาหกรรม","explain","สหกิจศึกษา 4-116-302 · โครงงานจากโจทย์สถานประกอบการ 4-116-307/408 · CLO ที่วัดด้วยข้อมูลและงานจริง","apply"],
+ ["tk",1,"เพิ่มความแข็งแรงในวิศวกรรมอาคารสูงเบื้องต้น เช่น การตรวจสอบรอยร้าวและกฎเกณฑ์ตามกฎหมาย โดยไม่ลงลึกงานโยธา","fix","4-111-411 เพิ่มการตรวจสอบอาคารตามกฎหมายควบคุมอาคาร ความมั่นคงแข็งแรงเบื้องต้น และการบันทึกรอยร้าว","safety"],
+ ["pk",1,"อาจารย์ผู้รับผิดชอบหลักสูตรบางท่านยังไม่มีผลงานทางวิชาการ","todo","อาจารย์อยู่ระหว่างจัดทำผลงานให้ทันก่อนเสนอสภามหาวิทยาลัย","staff"],
+ ["pk",2,"แขนงยานยนต์ไฟฟ้าต้องมีอาจารย์คุณวุฒิตรง เช่น วิศวกรรมไฟฟ้า","todo","กำหนดอาจารย์ที่มีคุณวุฒิด้านวิศวกรรมไฟฟ้าเป็นอาจารย์ประจำแขนงและผู้สอน 4-113-401, 4-113-315","staff"],
+ ["pk",3,"ยังขาดรายวิชา Robotics and IoT และ Pneumatics & Hydraulics","fix","เปลี่ยนชื่อวิชาบังคับแกนร่วม 4-114-405 เป็น หุ่นยนต์ ไอโอที และระบบนิวแมติกส์และไฮดรอลิกส์ในอุตสาหกรรม","digital"],
+ ["pk",4,"พิจารณา YLOs","todo","ทบทวนความสอดคล้อง YLO กับ PLO รายชั้นปี","plo"],
+ ["pr",1,"นักศึกษาต้องทราบวัสดุที่ใช้ในการออกแบบ กระบวนการผลิต ยานยนต์ และเศรษฐศาสตร์","explain","วิชาบังคับ 4-111-205 วัสดุวิศวกรรม · 4-122-201 กระบวนการผลิต · 4-113-401/315 แขนงยานยนต์ · 4-116-307 เศรษฐศาสตร์วิศวกรรม","apply"],
+ ["pr",2,"นักศึกษาประยุกต์องค์ความรู้ในรายวิชาเพื่อใช้ในการทำงานจริงได้","explain","สหกิจศึกษา 1 ภาคการศึกษา และโครงงานจากโจทย์จริง ประเมินด้วย rubric ร่วมกับสถานประกอบการ","apply"]];
+const CRIT_ST={fix:["แก้ในเล่มแล้ว","#2f7d3a","#e3f2e4"],explain:["ชี้แจงในรายงาน","#0f4c81","#e1ecf7"],todo:["รอดำเนินการ","#9a6200","#fbefd6"]};
+function viewCritique(){const n=k=>CRIT.filter(r=>r[3]===k).length,tot=CRIT.length,TR=Object.keys(TRACKS),cr=g=>sumCr(trackCourses(TR[0]).filter(c=>c.g===g));
+  const total=sumCr(trackCourses(TR[0])),core=cr("CORE"),trk=cr("TR");
+  const pct=k=>Math.round(n(k)/tot*100);
+  const card=r=>{const st=CRIT_ST[r[3]];return `<div class="cg-item" style="border-left-color:${st[1]}"><div class="cg-ih"><span class="cg-no">${r[1]}</span><span class="cg-st" style="color:${st[1]};background:${st[2]}">${st[0]}</span></div><div class="cg-q">${esc(r[2])}</div><div class="cg-a">${esc(r[4])}</div></div>`};
+  const css=`<style>.cg{--nv:#10264a;--gd:#c9a227;font-family:var(--sans);color:var(--ink)}.cg-hero{background:var(--nv);color:#fff;border-radius:10px;padding:22px 24px;position:relative;overflow:hidden}.cg-hero:after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border:2px solid var(--gd);border-radius:50%;opacity:.35}.cg-hero h2{margin:0;font-size:24px;line-height:1.3;color:#fff}.cg-hero .cg-sub{color:#e9d9a0;margin-top:6px;font-size:14px}.cg-hero .cg-meta{margin-top:12px;font-size:13px;color:#cfd8e6}
+   .cg-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.cg-stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}.cg-stat b{display:block;font-size:30px;line-height:1.1}.cg-stat span{font-size:13px;color:var(--muted)}
+   .cg-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:4px 0 14px}.cg-bar i{display:block}
+   .cg-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.cg-p{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}.cg-ph{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--gd);padding-bottom:8px;margin-bottom:8px}.cg-av{width:38px;height:38px;border-radius:50%;background:var(--nv);color:#e9d9a0;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}.cg-pn{font-weight:600;font-size:14px;line-height:1.35}.cg-pc{font-size:12px;color:var(--muted)}
+   .cg-item{border-left:4px solid;padding:6px 0 6px 10px;margin:8px 0}.cg-ih{display:flex;gap:8px;align-items:center}.cg-no{font-weight:700;color:var(--muted);font-size:12px}.cg-st{font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:10px}.cg-q{font-weight:600;font-size:13.5px;margin-top:3px}.cg-a{font-size:12.5px;color:var(--muted);margin-top:2px}
+   .cg-str{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}.cg-box{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;background:var(--soft)}.cg-box h4{margin:0 0 4px;font-size:13.5px}.cg-box p{margin:0;font-size:12.5px;color:var(--muted)}
+   @media print{.cg-hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>`;
+  const ini=nm=>nm.replace(/^(ศาสตราจารย์|ผู้ช่วยศาสตราจารย์|ดร\.|นาย)\s*/g,"").replace(/^ดร\./,"").trim().slice(0,1);
+  return css+`<section class="panel cg"><div class="cg-hero"><h2>สรุปผลการวิพากษ์หลักสูตรวิศวกรรมศาสตรบัณฑิต<br>สาขาวิชาวิศวกรรมเครื่องกล (หลักสูตรปรับปรุง พ.ศ. 2571)</h2><div class="cg-sub">หลักสูตรสหกิจศึกษา · คณะวิศวกรรมศาสตร์ มหาวิทยาลัยเทคโนโลยีราชมงคลกรุงเทพ</div><div class="cg-meta">${esc(CRIT_META.date)} · ${esc(CRIT_META.place)} · กรรมการผู้ทรงคุณวุฒิ ${CRIT_P.length} ท่าน</div></div>
+   <div class="cg-stats"><div class="cg-stat"><b>${tot}</b><span>ข้อเสนอแนะทั้งหมด</span></div>${Object.entries(CRIT_ST).map(([k,v])=>`<div class="cg-stat"><b style="color:${v[1]}">${n(k)}</b><span>${v[0]} (${pct(k)}%)</span></div>`).join("")}</div>
+   <div class="cg-bar" role="img" aria-label="สัดส่วนสถานะข้อเสนอแนะ">${Object.entries(CRIT_ST).map(([k,v])=>`<i style="width:${n(k)/tot*100}%;background:${v[1]}"></i>`).join("")}</div>
+   <div class="cg-cols">${CRIT_P.map(([id,nm,ab])=>{const L=CRIT.filter(r=>r[0]===id);return `<div class="cg-p"><div class="cg-ph"><div class="cg-av" aria-hidden="true">${esc(ab)}</div><div><div class="cg-pn">${esc(nm)}</div><div class="cg-pc">กรรมการผู้ทรงคุณวุฒิ · ${L.length} ข้อ</div></div></div>${L.map(card).join("")}</div>`}).join("")}</div>
+   <h3 style="margin:18px 0 4px">ผลต่อโครงสร้างหลักสูตร</h3>
+   <div class="cg-str"><div class="cg-box"><h4>หน่วยกิตรวม ${total} หน่วยกิต</h4><p>คงเดิม ไม่เพิ่มภาระนักศึกษา</p></div><div class="cg-box"><h4>วิชาชีพบังคับแกนร่วม ${core} หน่วยกิต</h4><p>เพิ่ม 4-112-320 การป้องกันอัคคีภัยฯ ให้ทุกแขนงเรียน</p></div><div class="cg-box"><h4>วิชาบังคับแขนง ${trk} หน่วยกิต</h4><p>เท่ากันทุกแขนง · 4-111-411 และ 4-113-311 เป็นวิชาเลือก</p></div><div class="cg-box"><h4>องค์ความรู้สภาวิศวกร</h4><p>ผ่านครบทุกแขนง รวม Fire Protection, Robotics, Pneumatics & Hydraulics</p></div></div>
+   <p class="small muted" style="margin-top:12px">ที่มา: เอกสารสรุปการแนะนำจากกรรมการผู้ทรงคุณวุฒิ การประชุมวิพากษ์หลักสูตร 2 ธันวาคม 2569 · สถานะการแก้ไข ณ ${esc(APP_VER.replace(/^รุ่น\s*/,""))}</p></section>`}
 function viewReview(){const S=state.review||{},note=S.note||{},ed=state.isAdmin;
   const cnt=k=>REVIEW.filter(r=>reviewSt(r)===k).length,tot=REVIEW.length,done=cnt("done");
   const byK=Object.keys(REVIEW_K).map(k=>[k,REVIEW.filter(r=>r[3]===k&&reviewSt(r)!=="done").length]);
@@ -5452,11 +5491,11 @@ function viewFaq(){const Q=faqItems();const cats=[...new Set(Q.map(x=>x.cat))];c
 
 const NAV={design:{t:"ออกแบบหลักสูตร",s:"ช่วงร่างและเสนอ",tabs:[["needs","ก1","ที่มาของ PLO"],["plo","ก2","PLO · Sub-PLO · YLO"],["clo","ก3","CLO รายวิชา (ผู้สอน)"],["map","ก4","Curriculum Mapping"],["plan","ก5","โครงสร้างและแผนการเรียน"],["check","ก6","ตรวจเกณฑ์"]]},
   manage:{t:"บริหารหลักสูตร",s:"ทุกภาคเรียน",tabs:[["struct","ข1","โครงสร้างหลักสูตรและอาจารย์"],["load","ข2","ภาระสอน"],["timetable","ข3","ตารางสอน"],["cv","ข4","ประวัติอาจารย์และผลงาน"],["transition","ข5","แผนเปลี่ยนผ่านหลักสูตร"],["lab","ข6","ห้องปฏิบัติการและครุภัณฑ์"]]},
-  book:{t:"เอกสารหลักสูตรและการรับรอง",s:"มทร.กรุงเทพ · สป.อว. · สภาวิศวกร",tabs:[["book","ค1","รายละเอียดหลักสูตร (มคอ.2)"],["sd","ค2","Self-Declaration (สภาวิศวกร)"],["tabee","ค3","ความพร้อม TABEE"],["review","ค4","ผลการตรวจเอกสาร"]]},
+  book:{t:"เอกสารหลักสูตรและการรับรอง",s:"มทร.กรุงเทพ · สป.อว. · สภาวิศวกร",tabs:[["book","ค1","รายละเอียดหลักสูตร (มคอ.2)"],["sd","ค2","Self-Declaration (สภาวิศวกร)"],["tabee","ค3","ความพร้อม TABEE"],["review","ค4","ผลการตรวจเอกสาร"],["critique","ค5","ผลการวิพากษ์หลักสูตร"]]},
   qa:{t:"ประกันคุณภาพ AUN-QA · EdPEx",s:"AUN-QA (หลักสูตร 2566) · EdPEx",tabs:[["aun","ฉ1","ประเมินตนเองตามเกณฑ์ AUN-QA v4.0"],["edpex","ฉ2","เตรียมข้อมูล EdPEx"],["faq","ฉ3","คำถามที่กรรมการมักถาม"]]},
   ref:{t:"กฎหมายและระเบียบ",s:"คลังอ้างอิง",tabs:[["regs","จ1","กฎหมาย ระเบียบ และประกาศ"]]},
   admin:{t:"ผู้ดูแลระบบ",s:"เฉพาะกรรมการหลักสูตร",adminOnly:true,tabs:[["monitor","ง1","ติดตามการเข้าระบบและการกรอก CLO"]]}};
-const VIEWS={review:viewReview,tabee:viewTabee,sd:viewSd,lab:viewLab,regs:viewRegs,transition:viewTransition,cv:viewCv,monitor:viewMonitor,survey:viewSurvey,struct:viewStruct,needs:viewNeeds,plo:viewPlo,clo:viewClo,map:viewMap,plan:viewPlan,check:viewCheck,load:viewLoad,timetable:viewTimetable,book:viewBook,aun:viewAun,edpex:viewEdpex,faq:viewFaq};
+const VIEWS={critique:viewCritique,review:viewReview,tabee:viewTabee,sd:viewSd,lab:viewLab,regs:viewRegs,transition:viewTransition,cv:viewCv,monitor:viewMonitor,survey:viewSurvey,struct:viewStruct,needs:viewNeeds,plo:viewPlo,clo:viewClo,map:viewMap,plan:viewPlan,check:viewCheck,load:viewLoad,timetable:viewTimetable,book:viewBook,aun:viewAun,edpex:viewEdpex,faq:viewFaq};
 function tblock(){const el=document.getElementById("tblock");if(!el)return;let tot="";try{tot=Math.min(...Object.keys(TRACKS).map(t=>sumCr(trackCourses(t))))}catch(e){}
   el.innerHTML=`<div><small>หลักสูตรปรับปรุง</small><b>พ.ศ. 2571</b></div><div><small>หน่วยกิตรวม</small><b>${tot||"–"}</b></div><div><small>แขนงวิชา</small><b>${Object.keys(TRACKS).length}</b></div><div><small>เปิดสอน</small><b>1/2571</b></div>`}
 function render(){
