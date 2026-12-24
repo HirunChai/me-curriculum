@@ -865,7 +865,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 24 ธ.ค. 2569 (16:30)";
+const APP_VER="รุ่น 24 ธ.ค. 2569 (17:00)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -1617,7 +1617,7 @@ function bgTable(kind,YEAR){const lines=(BF(kind==="in"?"bgIn":"bgOut")||"").spl
   const vals=rows.map(r=>{if(r.grp)return null;return r.raw.map((v,k)=>{v=String(v==null?"":v).trim();
     if(v==="auto"){if(/ค่าบำรุงการศึกษา/.test(r.lab))return feeInc(k);if(/ค่าวัสดุ/.test(r.lab))return 800*bgN(k);if(/สาธารณูปโภค/.test(r.lab)){const f=feeInc(k);return f==null?null:f*0.2}return null}
     return v==="sum"?"sum":bgNum(v)})});
-  const leaf=(i)=>!rows[i].grp&&!(vals[i]||[]).includes("sum");
+  const isSum=vals.map(v=>!!(v&&v.includes("sum")));const leaf=(i)=>!rows[i].grp&&!isSum[i]; // แถว (รวม …) ไม่นับซ้ำในยอดรวมทั้งสิ้น
   const tot=(k,pred)=>{let s=0;for(let i=0;i<rows.length;i++){if(!leaf(i)||!pred(rows[i]))continue;const v=vals[i][k];if(v==null)return null;s+=v}return s};
   rows.forEach((r,i)=>{if(vals[i]&&vals[i].includes("sum")){const pre=(r.lab.match(/(\d+)/)||[])[1];vals[i]=ys.map(k=>tot(k,x=>pre?x.lab.startsWith(pre+"."):true))}});
   const cell=(v,raw,b)=>`<td class="r${b?" b":""}">${v!=null?bgFmt(v):bkTodo(raw&&raw!=="auto"&&raw!=="sum"?raw:"xxx,000")}</td>`;
@@ -3505,6 +3505,7 @@ document.addEventListener("keydown",e=>{if(e.target.id!=="cloQ"||e.key!=="Enter"
 
 // ---- แถบสถานะมุมขวาบน: ฉบับของหลักสูตร + การอัปเดตล่าสุด ----
 const CHANGELOG=[
+ ["24 ธ.ค. 2569 (17:00)","แก้ข้อผิดพลาด 2.10 งบประมาณรายจ่าย: ยอดรวมทั้งสิ้นนับแถว (รวม 2) ซ้ำกับรายการงบดำเนินงาน ทำให้รายจ่ายและค่าใช้จ่ายต่อหัวสูงเกินจริง"],
  ["24 ธ.ค. 2569 (16:30)","แผนเทียบโอน ปวส. (สหกิจศึกษาและฝึกงาน): รายวิชาที่ทุกแขนงเรียนร่วมกันอยู่ภาคการศึกษาเดียวกันทุกแขนง หน่วยกิตรายภาคต่างกันเฉพาะวิชาบังคับแขนง"],
  ["24 ธ.ค. 2569 (16:00)","4-114-307 วิชาบังคับก่อนเป็น 4-110-201 คณิตศาสตร์สำหรับวิศวกรรมเครื่องกล · ก3 แยกรายวิชาชีพเลือกออกจากกลุ่มรายวิชาแกน"],
  ["24 ธ.ค. 2569 (15:45)","4-114-307 ปรับคำอธิบายรายวิชาให้สอดคล้องกับ CLO 4 ข้อ: ตัดจาโคเบียนและสมการการเคลื่อนที่ เพิ่มการใช้โปรแกรมจำลองควบคุมหุ่นยนต์แขนกลและโครงงานย่อยการประยุกต์ใช้หุ่นยนต์"],
