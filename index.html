@@ -865,7 +865,7 @@ const CLO0={
 };
 
 const FAC_HINT={"adisorn.sa@mail.rmutk.ac.th":"นายอดิสร สโมสร"};
-const APP_VER="รุ่น 24 ธ.ค. 2569 (16:00)";
+const APP_VER="รุ่น 24 ธ.ค. 2569 (16:30)";
 const canonEmail=e=>String(e||"").trim().toLowerCase().replace(/@rmutk\.ac\.th$/,"@mail.rmutk.ac.th");
 const state={phase:"design",view:"needs",track:"ME",countComputing:true,sem:"S1",ttMode:"fac",ttKey:"",intake:{ME:15,EV:15,CE:10,rooms:2,smbN:15,smbTrack:"ME"},
   faculty:[],assign:{S1:{},S2:{},SS:{}},needsOv:{},cloOv:{},courseOv:{},db:null,canWrite:true,msg:"",editing:null,cloCourse:"4-111-308",cloDraft:null,cloFilter:"me",owners:{},extOwners:{},me:"",cloMine:false,isAdmin:true,user:null,team:{role:{},qual:{}},photos:{},sEdit:null,sDel:null,ploEdit:null,ploDraft:null,ploReset:false,needEdit:null,courseEdit:null,pending:false,descDraft:{},ai:null,bookFmt:null,bookPlan:null,bookCheck:{},bookSec:"cover",bookZoom:0.8,bookEdit:null,bookEditing:null,bookDirect:null};
@@ -3505,6 +3505,7 @@ document.addEventListener("keydown",e=>{if(e.target.id!=="cloQ"||e.key!=="Enter"
 
 // ---- แถบสถานะมุมขวาบน: ฉบับของหลักสูตร + การอัปเดตล่าสุด ----
 const CHANGELOG=[
+ ["24 ธ.ค. 2569 (16:30)","แผนเทียบโอน ปวส. (สหกิจศึกษาและฝึกงาน): รายวิชาที่ทุกแขนงเรียนร่วมกันอยู่ภาคการศึกษาเดียวกันทุกแขนง หน่วยกิตรายภาคต่างกันเฉพาะวิชาบังคับแขนง"],
  ["24 ธ.ค. 2569 (16:00)","4-114-307 วิชาบังคับก่อนเป็น 4-110-201 คณิตศาสตร์สำหรับวิศวกรรมเครื่องกล · ก3 แยกรายวิชาชีพเลือกออกจากกลุ่มรายวิชาแกน"],
  ["24 ธ.ค. 2569 (15:45)","4-114-307 ปรับคำอธิบายรายวิชาให้สอดคล้องกับ CLO 4 ข้อ: ตัดจาโคเบียนและสมการการเคลื่อนที่ เพิ่มการใช้โปรแกรมจำลองควบคุมหุ่นยนต์แขนกลและโครงงานย่อยการประยุกต์ใช้หุ่นยนต์"],
  ["24 ธ.ค. 2569 (15:40)","4-114-307 นำ CLO การคำนวณความเร็วด้วยเมทริกซ์จาโคเบียนออก เหลือ 4 ข้อ"],
@@ -3785,10 +3786,19 @@ function altSpare(k){const cfg=ALT_CFG[k];const v=(k==="pvsE"?["ME"]:Object.keys
 function altSpareTxt(k){const [a,b]=altSpare(k);return `แผนการศึกษาจัดหน่วยกิตไว้ต่ำกว่าเพดานการลงทะเบียน (${ALT_CFG[k].cap} หน่วยกิตต่อภาค) ภาคละ ${a===b?a:a+"–"+b} หน่วยกิต เพื่อเผื่อให้ผู้ที่เทียบโอนได้ไม่ครบตามแผนลงเรียนรายวิชาที่ขาดเพิ่มได้ภายในระยะเวลาการศึกษาเดิม (ยกเว้นรายวิชาที่ติดลำดับวิชาบังคับก่อน)`}
 function altTransfer(k){if(k==="secN"){const ok=new Set(["GE","FREE"]);return [...new Set([...altTransfer("sec"),...COURSES.filter(c=>ok.has(c.g)&&altReal(c)).map(c=>c.code)])].filter(x=>{const c=COURSES.find(y=>y.code===x);return c?ok.has(c.g):/^(GE|FREE)-/.test(x)})}const cfg=ALT_CFG[k],no=new Set([...(cfg.noTr||[]),...(cfg.noTrK||[])]);const S=state.altplan&&state.altplan[k];if(Array.isArray(S)){let L=S.filter(x=>!no.has(x));if(cfg.add&&(state.altplan[k+"V"]||0)<cfg.add.v){const rm=new Set(cfg.add.rm||[]);L=[...new Set([...L,...cfg.add.codes])].filter(x=>!rm.has(x))}return L}
   if(cfg.def)return cfg.def.filter(x=>!no.has(x));const cond=new Set(cfg.engOnly||[]),acc=new Set(cfg.accOnly||[]);return COURSES.filter(c=>(cfg.defG.includes(c.g)||acc.has(c.code))&&altReal(c)&&!cond.has(c.code)).map(c=>c.code).filter((x,i,s)=>s.indexOf(x)===i)}
-function altSchedule(k,t,opt={}){if(k==="pvsE")return altSchedule("pvs","ME",{...opt,intern:true,eve:true});if(k==="secN"){/* เรียนร่วมกับแผน ค.1: ใช้แผนรายภาคของ ค.1 ตัดรายวิชาที่เทียบโอนได้ออก และเพิ่มรายวิชาที่ ค.1 เทียบโอนได้แต่กลุ่มนี้ต้องเรียน (เช่น 4-110-101) ในภาคแรก */const B=altSchedule("pvsE","ME");const trS=new Set(altTransfer("secN"));const all=[...B.tr,...B.slots.flatMap(x=>x.cs)];const add=B.tr.filter(c=>!trS.has(c.code));const slots=B.slots.map(x=>({...x,cs:x.cs.filter(c=>!trS.has(c.code))}));const s0=slots.find(x=>x.cs.length);add.forEach(c=>s0.cs.push(c));return {...B,slots,tr:all.filter(c=>trS.has(c.code))}}const cfg=opt.eve?ALT_CFG.pvsE:ALT_CFG[k],tr=new Set(altTransfer(opt.trK||k));const SQ=k==="pvs"?[...ALT_SEQ,...ALT_SEQ_PVS]:ALT_SEQ;
+// แผนเทียบโอน ปวส. ภาคปกติ: รายวิชาที่ทุกแขนงเรียนร่วมกันอยู่ภาคเดียวกันทุกแขนง (หน่วยกิตรายภาคต่างกันเฉพาะวิชาบังคับแขนง)
+let ALT_HARM_C={},ALT_HARM_T=0;
+function altSchedule(k,t,opt={}){if(k==="pvs"&&!opt.eve&&!opt.pin&&!opt.raw){const key=JSON.stringify([t,opt]);if(Date.now()-ALT_HARM_T>1500){ALT_HARM_C={};ALT_HARM_T=Date.now()}if(ALT_HARM_C[key])return ALT_HARM_C[key];
+  const trs=Object.keys(TRACKS),raw=trs.map(x=>altSchedule(k,x,{...opt,raw:true})),last=r=>Math.max(-1,...r.slots.filter(x=>x.cs.length).map(x=>x.i));
+  let out=raw[trs.indexOf(t)];
+  for(const r of raw){const pin={};r.slots.forEach(x=>x.cs.forEach(c=>{if(c.g!=="TR"&&!(c.fl&&c.fl.coop))pin[c.code]=x.i}));
+    const R=trs.map(x=>altSchedule(k,x,{...opt,pin}));
+    if(R.every((y,j)=>!(y.fail&&y.fail.length)&&last(y)<=last(raw[j])&&y.slots.every(z=>sumCr(z.cs)<=(z.i%3===2?ALT_CFG[k].capSS:ALT_CFG[k].cap)))){out=R[trs.indexOf(t)];break}}
+  return ALT_HARM_C[key]=out}
+  if(k==="pvsE")return altSchedule("pvs","ME",{...opt,intern:true,eve:true});if(k==="secN"){/* เรียนร่วมกับแผน ค.1: ใช้แผนรายภาคของ ค.1 ตัดรายวิชาที่เทียบโอนได้ออก และเพิ่มรายวิชาที่ ค.1 เทียบโอนได้แต่กลุ่มนี้ต้องเรียน (เช่น 4-110-101) ในภาคแรก */const B=altSchedule("pvsE","ME");const trS=new Set(altTransfer("secN"));const all=[...B.tr,...B.slots.flatMap(x=>x.cs)];const add=B.tr.filter(c=>!trS.has(c.code));const slots=B.slots.map(x=>({...x,cs:x.cs.filter(c=>!trS.has(c.code))}));const s0=slots.find(x=>x.cs.length);add.forEach(c=>s0.cs.push(c));return {...B,slots,tr:all.filter(c=>trS.has(c.code))}}const cfg=opt.eve?ALT_CFG.pvsE:ALT_CFG[k],tr=new Set(altTransfer(opt.trK||k));const SQ=k==="pvs"?[...ALT_SEQ,...ALT_SEQ_PVS]:ALT_SEQ;
   let L=trackCourses(t).filter(c=>altReal(c)&&!tr.has(c.code));
   // แผน ข. แนวทางที่ 2 แผนฝึกงาน: ใช้ 4-116-312 การฝึกงาน (ภาคฤดูร้อนชั้นปีที่ 2) + 4-116-313 ปัญหาพิเศษจากสถานประกอบการ แทนสหกิจศึกษา
-  /* ฝึกงานฤดูร้อนปี 2 · 4-114-405 ปี 3/1 · ปัญหาพิเศษปี 3/2 (ตรงภาคที่เปิดในแผนปกติ) */const FX=opt.intern?{"4-116-312":5,"4-114-405":6,"4-116-313":7}:{};if(opt.intern)L=[...L.filter(c=>!(c.fl&&c.fl.coop)),...ALT_EXP.map(c=>({...c,fl:{...c.fl}}))];
+  /* ฝึกงานฤดูร้อนปี 2 · 4-114-405 ปี 3/1 · ปัญหาพิเศษปี 3/2 (ตรงภาคที่เปิดในแผนปกติ) */const FX={...(opt.intern?{"4-116-312":5,"4-114-405":6,"4-116-313":7}:{}),...(opt.pin||{})};if(opt.intern)L=[...L.filter(c=>!(c.fl&&c.fl.coop)),...ALT_EXP.map(c=>({...c,fl:{...c.fl}}))];
   const hiOf=code=>{let h=Infinity;Object.entries(FX).forEach(([f,ix])=>{const q=PREREQ[f];if(q&&q.p.includes(code))h=Math.min(h,ix-(q.co?0:1))});return h};
   const coop=L.filter(c=>c.fl&&c.fl.coop);
   const flex=c=>c.g==="GE"||c.g==="FREE";const dep={};const SEQ=[...SQ,...Object.entries(PREREQ).flatMap(([q,v])=>v.co?[]:v.p.map(p=>[p,q]))];const depth=x=>{if(dep[x]!=null)return dep[x];dep[x]=0;let d=0;SEQ.forEach(([p,q])=>{if(p===x)d=Math.max(d,1+depth(q))});return dep[x]=d};
